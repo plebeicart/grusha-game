@@ -320,7 +320,18 @@ export async function waves(): Promise<void> {
 // The motor stays stopped while hands are cleaning it. The metallic blades
 // are an illustration, never a face or a rotating obstacle.
 function propeller(g: Brush, t: number) {
-  g.drawImage(art("water"), 0, 0, WIDTH, HEIGHT);
+  const sea = art("gulf");
+  g.drawImage(
+    sea,
+    0,
+    sea.height * 0.45,
+    sea.width,
+    sea.height * 0.55,
+    0,
+    0,
+    WIDTH,
+    HEIGHT,
+  );
   g.fillStyle = "#143e49bb";
   g.fillRect(0, 0, WIDTH, HEIGHT);
   for (let i = 0; i < 14; i++) {
@@ -451,7 +462,8 @@ export async function weeds(): Promise<void> {
     s.canvas.style.cursor = "none";
     const options = { signal: s.signal, capture: true };
     let layer = 0;
-    let fronds = strands(layer);
+    const layers = [0, 1, 2].map(strands);
+    let fronds = layers[layer];
     let collected = 0;
     let selected = fronds.length - 1;
     s.canvas.setAttribute(
@@ -480,7 +492,7 @@ export async function weeds(): Promise<void> {
       const [frond] = fronds.splice(selected, 1);
       faded.push({ frond, until: time + 0.4 });
       drag = null;
-      assisted = false;
+      // Keep pulling until keyup or pointer release.
       pull = new WeedPull();
       selected = fronds.length - 1;
       lastPick = time;
@@ -630,8 +642,10 @@ export async function weeds(): Promise<void> {
       progress();
       const age = t - lastPick;
       propeller(g, t);
+      for (let n = 2; n > layer; n--)
+        for (const plant of layers[n]) drawFrond(g, plant, t, false);
       if (!fronds.length && age > 0.44 && layer < 2) {
-        fronds = strands(++layer);
+        fronds = layers[++layer];
         selected = fronds.length - 1;
         caption();
         progress();

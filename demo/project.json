@@ -1286,7 +1286,7 @@
       "asset:tilesets/neva.kelp1.illustration": 1137,
       "asset:tilesets/neva.kelp2.illustration": 1138,
       "asset:tilesets/neva.wave-water.illustration": 1139,
-      "asset:tilesets/neva.lahta-waterfront.illustration": 1140
+      "asset:tilesets/neva.gulf.illustration": 1140
     },
     "icons": []
   },
@@ -10449,43 +10449,43 @@
                 {
                   "t": "text",
                   "name": "Папа",
-                  "text": "Кажется, приехали.",
+                  "text": "Мотор выключен. Все остаёмся на местах.",
                   "face": "asset:facesets/father"
                 },
                 {
                   "t": "text",
                   "name": "Маша",
-                  "text": "Приплыли.",
+                  "text": "А Лёша с Ирой нас видят?",
                   "face": "asset:facesets/masha-worried"
                 },
                 {
                   "t": "text",
                   "name": "Гриша",
-                  "text": "Это была запланированная остановка.",
+                  "text": "Вижу их! Они машут нам с глубины.",
                   "face": "asset:facesets/grisha-neutral"
                 },
                 {
                   "t": "text",
                   "name": "Мама",
-                  "text": "Конечно. Экскурсия по местным водорослям.",
+                  "text": "Я им уже позвонила. Подождут нас там.",
                   "face": "asset:facesets/mother"
                 },
                 {
                   "t": "text",
                   "name": "Папа",
-                  "text": "Мы на мели. У нас винт весь в траве.",
+                  "text": "Вот и причина. На винте целая коса из травы.",
                   "face": "asset:facesets/father"
                 },
                 {
                   "t": "text",
                   "name": "Гриша",
-                  "text": "Зато экологично.",
+                  "text": "Маш, а помнишь игру на телефоне?",
                   "face": "asset:facesets/grisha-neutral"
                 },
                 {
                   "t": "text",
                   "name": "Маша",
-                  "text": "Поздравляю, теперь у нас плавучая клумба.",
+                  "text": "Где надо распутать винт? Давай на время!",
                   "face": "asset:facesets/masha-annoyed"
                 },
                 {
@@ -10499,7 +10499,7 @@
                 {
                   "t": "text",
                   "name": "Мама",
-                  "text": "Мы со взрослыми займёмся лодкой. А у вас на телефоне как раз подходящая игра!",
+                  "text": "А мы с папой пока займёмся настоящим винтом.",
                   "face": "asset:facesets/mother"
                 },
                 {
@@ -10513,13 +10513,13 @@
                 {
                   "t": "text",
                   "name": "Папа",
-                  "text": "Всё в порядке. Взрослые разобрались, продолжаем прогулку!",
+                  "text": "Чисто! Берём правее, туда, где вода темнее.",
                   "face": "asset:facesets/father"
                 },
                 {
                   "t": "text",
                   "name": "Маша",
-                  "text": "Уточка, держись! Впереди Нева.",
+                  "text": "Смотри, Гриш, теперь башня у нас за спиной!",
                   "face": "asset:facesets/masha-neutral"
                 },
                 {

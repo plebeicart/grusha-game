@@ -19,13 +19,6 @@ function ease(x: number) {
   return u * u * (3 - 2 * u);
 }
 
-// Integral of the eased throttle. The shore neither jumps nor changes speed
-// abruptly at the beginning or end of a stop.
-function ramp(t: number, duration: number) {
-  const u = Math.min(1, Math.max(0, t / duration));
-  return duration * u ** 3 * (1 - 0.5 * u) + Math.max(0, t - duration);
-}
-
 // Cues fire once, even if a slow frame crosses a cue boundary.
 async function play(
   s: Scene,
@@ -475,61 +468,144 @@ function travelling(
 }
 
 // The shoal follows the shoreline before curving back toward open water.
-function lahta(
-  g: Paint,
-  t: number,
-  x: number,
-  waterY: number,
-  facing: number,
-  speed: number,
-  shallow: number,
-) {
-  const bank = art("lahta-waterfront");
-  g.drawImage(bank, 0, 0, 720, 360);
-  for (let y = 221; y < 360; y += 3) {
-    const shift = Math.round((sin(y * 0.21 + t * 2) * (y - 220)) / 22);
-    const sy = (y * bank.height) / 360;
+// Route distance and the camera use the same world coordinates in both scenes.
+function gulf(g: Paint, t: number, d: number, cruiseDistance = 0) {
+  const bank = art("gulf");
+  const camera = Math.abs(d - 900) * 0.62;
+  const pan = round(camera * 0.075);
+  // Horizon at y=138. The far skyline lags behind the surface.
+  g.drawImage(bank, -pan, 0, 764, 382);
+  for (let y = 142; y < 360; y += 2) {
+    const depth = (y - 142) / 218;
+    const drift = round(
+      depth * (4 * sin(y * 1.7 + t * 2) + 7 * sin(y * 0.13 + t)),
+    );
     g.drawImage(
       bank,
-      12 + Math.max(0, shift),
-      sy,
-      bank.width - 24,
-      (3 * bank.height) / 360,
       0,
+      (y * bank.height) / 382,
+      bank.width,
+      (2 * bank.height) / 382,
+      -pan - 8 + drift,
       y,
-      720,
-      3,
+      780,
+      2,
     );
   }
-  // Olive shallows and submerged plant tips follow the shore.
-  g.save();
-  g.globalAlpha = shallow * 0.22;
-  g.fillStyle = "#81934b";
-  g.beginPath();
-  g.ellipse(145, 260, 145, 28, -0.12, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
-  for (let i = 0; i < 32; i++) {
-    const px = 32 + ((i * 47) % 247);
-    const py = 246 + ((i * 19) % 37);
-    g.fillStyle = i % 2 ? "#526d3e" : "#809350";
-    for (let j = 0; j < 3; j++) {
-      g.fillRect(
-        Math.round(px + j * 2 + sin(t * 2 + i + j) * 2),
-        py - 3 - j * 2,
-        2,
-        4 + j * 2,
+  for (let i = 0; i < 320; i++) {
+    const y = 144 + ((i * 83) % 216);
+    const offset = (((camera + cruiseDistance) * (y - 120)) / 240) % 760;
+    const x = ((2500 + i * 317 - offset) % 760) - 20;
+    g.fillStyle = sin(i * 14 + t * 3) > 0.72 ? "#faffff99" : "#87c8cc55";
+    g.fillRect(round(x), y, 2 + (i % 10), 1 + (i % 2));
+  }
+  const cx = 187 - camera - cruiseDistance;
+  if (cx > -260 && cx < 980) {
+    g.save();
+    g.translate(round(cx), 245);
+    g.scale(1, 0.34);
+    for (let r = 255; r > 15; r -= 10) {
+      g.fillStyle = r > 160 ? "#5fc9ae12" : "#b9cc5e16";
+      g.beginPath();
+      g.ellipse(0, 0, r, r, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+    for (let i = 0; i < 210; i++) {
+      const r = 205 * Math.sqrt(i / 210);
+      const x = cx + r * Math.cos(i * 2.4);
+      const y = 240 + r * 0.31 * sin(i * 2.4);
+      g.globalAlpha = 0.35 + (i % 5) * 0.09;
+      g.drawImage(
+        art("kelp" + (i % 3)),
+        round(x + sin(i + t) * 2),
+        round(y),
+        9 + (i % 9),
+        8 + (i % 17),
       );
     }
+    g.globalAlpha = 1;
   }
+}
+
+// East entrance, sweep south of the pier, northwest into the shoal.
+// The return leg bows south into deep water before heading east.
+function passage(
+  g: Paint,
+  t: number,
+  u: number,
+  outbound: boolean,
+  speed: number,
+) {
+  const d = 900 + (outbound ? 590 : -900) * (outbound ? u : 1 - u);
+  gulf(g, t, d);
+  const phase = Math.PI * u;
+  const x = outbound ? 150 + 470 * u * u * (2 - u) : 740 - 590 * u;
+  const y = outbound
+    ? 235 + 85 * sin(phase * 0.66)
+    : 247 + 55 * sin(phase) - 12 * u + 9 * sin(2 * phase) - 6 * sin(4 * phase);
+  const slope = outbound
+    ? 0.46 * Math.cos(phase * 0.66)
+    : (-(
+        55 * Math.cos(phase) +
+        18 * Math.cos(2 * phase) -
+        24 * Math.cos(4 * phase)
+      ) *
+        Math.PI) /
+      590;
+  for (const friend of [true, false]) {
+    const name = friend ? "voyage-friends" : "voyage-crew";
+    const w = friend ? 149 : 224;
+    const h = (w * art(name).height) / art(name).width;
+    g.save();
+    const escortX = outbound ? 448 + 231 * u * u : 632 - 72 * u - 112 * u * u;
+    g.translate(
+      friend ? escortX : x,
+      (friend ? 201 + (outbound ? 28 * u : 7 * sin(2 * phase)) : y) +
+        1.2 * sin(2 * t + Number(friend)),
+    );
+    g.scale(outbound ? 1 : -1, 1);
+    g.rotate(
+      0.2 +
+        (friend ? 0.06 * sin(phase * 2) : (outbound ? slope : -slope) * 0.55),
+    );
+    // Two widening lines of foam dissipate as the engines slow.
+    if (speed > 0) {
+      g.fillStyle = "#d6ffff";
+      for (let j = 0; j < 52; j++) {
+        const age = (j / 52 + t * 1.1) % 1;
+        g.globalAlpha = speed * (1 - age) * 0.78;
+        const dx = -w * (0.44 + age * 0.84 * speed);
+        const spread = w * (0.025 + age * 0.095);
+        for (const side of [-1, 1])
+          g.fillRect(
+            round(dx),
+            round(spread * side + sin(j * 3.1 + t * 4) * 3),
+            3 + (j % 9),
+            1 + (j % 2),
+          );
+      }
+      g.globalAlpha = 1;
+    }
+    wetBoat(g, name, -w / 2, -0.78 * h, w, h, t, speed);
+    g.restore();
+  }
+}
+
+let deckFrame: HTMLCanvasElement | undefined;
+function dissolve(g: Paint, t: number, stopped: boolean, amount: number) {
+  if (amount <= 0) return;
   g.save();
-  g.translate(x, waterY + sin(t * 2.4) * 1.2);
-  g.scale(facing, 1);
-  g.rotate(sin(t * 2.1) * 0.006);
-  const boat = art("voyage-crew");
-  const w = 225,
-    h = (w * boat.height) / boat.width;
-  wetBoat(g, "voyage-crew", -w / 2, -h * 0.77, w, h, t, speed);
+  if (!deckFrame) {
+    const frame = document.createElement("canvas");
+    frame.width = 768;
+    frame.height = 576;
+    deckFrame = frame;
+    frame.getContext("2d")!.imageSmoothingEnabled = false;
+  }
+  paintDeck(deckFrame.getContext("2d")!, t, stopped);
+  g.globalAlpha = ease(amount);
+  g.drawImage(deckFrame, 0, 0, 720, 360);
   g.restore();
 }
 
@@ -540,19 +616,27 @@ export const deckSeats: {
   w: number;
   h: number;
 }[] = [];
-export function paintDeck(g: Paint, t: number) {
-  const stopped = G.quests[6]?.status === "active";
+export function paintDeck(g: Paint, t: number, bayStop?: boolean) {
+  const stopped = bayStop ?? G.quests[6]?.status === "active";
+  const bay =
+    bayStop !== undefined || stopped || G.quests[6]?.status === "completed";
   const speed = stopped ? 0 : 0.45;
   g.save();
   g.scale(768 / 720, 576 / 360);
-  river(g, t, stopped ? 906.5 : 70 * t);
+  if (bay) {
+    gulf(g, t, stopped ? 900 : 1490, stopped ? 0 : 100 + t * 85);
+  } else {
+    river(g, t, 70 * t);
+  }
   g.restore();
   const ships = [
     {
       name: "voyage-friends",
-      x: 353 + 5 * sin(t * 0.6),
-      y: 135 + 1.5 * sin(t * 2),
-      w: 385,
+      x: bay
+        ? 446 + (stopped ? 0 : 31 * sin(t * 0.22))
+        : 353 + 5 * sin(t * 0.6),
+      y: (bay ? 242 : 135) + 1.5 * sin(t * 2),
+      w: bay ? 281 : 385,
       seats: [
         [3, 0.58, 0.25],
         [4, 0.36, 0.3],
@@ -560,12 +644,12 @@ export function paintDeck(g: Paint, t: number) {
     },
     {
       name: "voyage-crew",
-      x: 35 + 5 * sin(t * 0.55),
-      y: 255 + 2 * sin(t * 2.5),
-      w: 650,
+      x: bay ? 64 : 35 + 5 * sin(t * 0.55),
+      y: (bay ? 306 : 255) + 2 * sin(t * 2.5),
+      w: bay ? 514 : 650,
       seats: [
-        [1, 0.54, 0.21],
-        [2, 0.44, 0.3],
+        [1, 0.56, 0.23],
+        [2, 0.46, 0.28],
       ],
     },
   ];
@@ -573,11 +657,17 @@ export function paintDeck(g: Paint, t: number) {
   for (const ship of ships) {
     const im = art(ship.name),
       h = (ship.w * im.height) / im.width;
+    g.save();
+    if (stopped) {
+      g.translate(2 * ship.x + ship.w, 0);
+      g.scale(-1, 1);
+    }
     wetBoat(g, ship.name, ship.x, ship.y, ship.w, h, t, speed);
+    g.restore();
     for (const [id, u, v] of ship.seats)
       deckSeats.push({
         id,
-        x: ship.x + ship.w * u,
+        x: ship.x + ship.w * (stopped ? 1 - u : u),
         y: ship.y + h * v,
         w: id < 3 ? 60 : 55,
         h: id < 3 ? 94 : 70,
@@ -643,13 +733,6 @@ export async function cruise() {
       ],
       (g, t) => {
         travelling(g, t, 70 * t, 1);
-        const transition = ease((t - 9) / 2);
-        if (transition > 0) {
-          g.save();
-          g.globalAlpha = transition;
-          lahta(g, t, 565, 274, -1, 1, 0);
-          g.restore();
-        }
         const flight = (t - 3) / 3;
         if (flight >= 0 && flight < 1) {
           gull(g, 830 * flight - 55, 82 + 140 * sin(Math.PI * flight), t, 6);
@@ -665,26 +748,23 @@ export async function stop() {
   await runScene("stop", "Приплыли", async (s) => {
     await play(
       s,
-      5,
+      10,
       [
-        [0, "Папа: Ветер стих. Слышите, как тихо?"],
-        [2.1, "Гриша: А почему вон тот дом нас догнал?", "buzz"],
+        [0, "Папа: Я снова за рулём. Видите шпиль Лахта Центра?", "boat"],
+        [3, "Маша: А вода впереди совсем зелёная!"],
+        [6, "Папа: Мелко! Глушу мотор."],
+        [8, "Гриша: На винт намоталась трава!", "buzz"],
       ],
       (g, t) => {
-        const u = ease(t / 3.5);
-        const bump = Math.max(0, t - 3.1);
-        lahta(
+        const u = Math.min(1, t / 8);
+        passage(
           g,
           t,
-          565 - 365 * u,
-          274 -
-            30 * Math.sin(Math.PI * u) -
-            25 * u +
-            3 * sin(bump * 12) * Math.exp(-3 * bump),
-          -1,
-          1 - u,
-          ease(t / 3),
+          u * (1.25 - 0.25 * u) + 0.75 * u * u * (1 - u),
+          false,
+          1 - ease((u - 0.66) / 0.34),
         );
+        dissolve(g, t, true, t - 9);
       },
       true,
     );
@@ -695,40 +775,18 @@ export async function resume() {
   await runScene("resume", "Снова на ходу", async (s) => {
     await play(
       s,
-      6.5,
+      6,
       [
-        [0, "Мама: Ну что, все на месте?", "boat"],
-        [2.3, "Маша: Даже уточка. Ей досталось место у окна!"],
-        [4.5, "Гриша: Полный вперёд, Петербург!", "splash"],
+        [0, "Папа: Винт свободен. Выходим на глубину!", "boat"],
+        [3, "Маша: Смотрите, за кормой снова пенная дорожка!", "splash"],
       ],
       (g, t) => {
-        const speed = ease(t / 3);
-        const u = ease(t / 5);
-        lahta(g, t, 200 + 365 * u, 249 + 42 * u, 1, speed, 1 - u);
-        const transition = ease((t - 5) / 1.5);
-        if (transition > 0) {
-          g.save();
-          g.globalAlpha = transition;
-          travelling(g, t + 16, 906.5 + 76 * ramp(t, 3), speed);
-          g.restore();
-        }
-        const x = round(250 + 5 * sin((t + 16) * 0.55) - 65);
-        const y = round(251 + 2 * sin(t * 3));
-        g.fillStyle = "#ffcf4d";
-        g.fillRect(x - 2, y - 11, 5, 6);
-        g.fillRect(x, y - 9, 20, 9);
-        g.fillRect(x + 3, y, 15, 2);
-        g.fillRect(x + 11, y - 21, 9, 13);
-        g.fillRect(x + 9, y - 19, 13, 9);
-        g.fillStyle = "#fff4aa";
-        g.fillRect(x + 11, y - 19, 5, 2);
-        g.fillStyle = "#ec8036";
-        g.fillRect(x + 21, y - 16, 7, 4);
-        g.fillRect(x + 3, y - 7, 9, 3);
-        g.fillStyle = ink;
-        g.fillRect(x + 17, y - 18, 3, 3);
+        const u = Math.max(0, (t - 0.6) / 5.4);
+        passage(g, t, u, true, ease(u * 4));
+        dissolve(g, t, true, 1 - t / 0.6);
+        dissolve(g, t, false, t - 5);
       },
-      true,
+      false,
     );
   });
 }

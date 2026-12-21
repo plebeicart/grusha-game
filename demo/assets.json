@@ -13895,10 +13895,10 @@
   },
   {
     "type": "tilesets",
-    "name": "neva.lahta-waterfront.illustration",
-    "src": "demo/art/lahta-waterfront.png",
+    "name": "neva.gulf.illustration",
+    "src": "demo/art/gulf.png",
     "meta": {
-      "rect": [0, 0, 1440, 720]
+      "rect": [0, 0, 1774, 887]
     }
   }
 ]

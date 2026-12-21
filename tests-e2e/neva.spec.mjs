@@ -171,29 +171,16 @@ test("Neva phone, map choice, walking and autosave", async ({ page }) => {
     { timeout: 15000 },
   );
   await page.mouse.up();
-  for (let i = 0; i < 20; i++) {
-    if (
-      (await page.locator('[data-scene="weeds"] .meter').innerText()).includes(
-        "100%",
-      )
-    )
-      break;
-    const remove = page
-      .locator('[data-scene="weeds"]')
-      .getByRole("button", { name: "Снять", exact: true });
-    await remove.focus();
-    const before = Number(
-      (await page.locator('[data-scene="weeds"] .meter').innerText()).match(
-        /Осталось (\d+)/,
-      )[1],
-    );
-    await page.keyboard.down("Space");
+  // One continuous hold unwinds the remaining strands across all layers.
+  await page.getByRole("button", { name: "Снять", exact: true }).focus();
+  await page.keyboard.down("Space");
+  try {
     await expect(page.locator('[data-scene="weeds"] .meter')).toContainText(
-      `Осталось ${before - 1}`,
-      { timeout: 15000 },
+      "Очищено 100%  •  Осталось 0",
+      { timeout: 45000 },
     );
+  } finally {
     await page.keyboard.up("Space");
-    await page.waitForTimeout(500);
   }
   await page
     .locator('[data-scene="weeds"]')

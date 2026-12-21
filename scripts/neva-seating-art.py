@@ -7,13 +7,16 @@ root = Path(__file__).resolve().parents[1]
 source = root / 'assets/visual-source'
 out = root / 'demo/art'
 
-# Original family illustration from the preserved December 20 atlas.
-family = Image.open(source / 'parents-final.png').convert('RGBA')
-crew = family.crop((0, 0, 1050, 505))
-crew.putalpha(crew.getchannel('A').point(lambda a: 255 if a > 225 else 0)
-              .filter(ImageFilter.MinFilter(3)))
-crew = crew.crop(crew.getbbox())
-crew.thumbnail((1200, 640), Image.Resampling.NEAREST)
+# Preserve the approved detailed story composition in its native atlas slot.
+crew = Image.open(source / 'boat-story-isometric.png').convert('RGBA')
+pixels = crew.load()
+for y in range(crew.height):
+    for x in range(crew.width):
+        r, g, b, alpha = pixels[x, y]
+        if alpha < 220 or (r > 180 and r > g * 1.7 and r > b * 1.7):
+            pixels[x, y] = (0, 0, 0, 0)
+crew.putalpha(crew.getchannel('A').filter(ImageFilter.MinFilter(3)))
+crew = crew.crop(crew.getbbox()).resize((984, 488), Image.Resampling.NEAREST)
 crew.save(out / 'voyage-crew.png', optimize=True)
 
 # Previously generated detailed overhead variant, with Grisha at the wheel.

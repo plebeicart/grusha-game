@@ -7,7 +7,7 @@ export async function loadArt() {
   await Promise.all(
     [
       "panorama",
-      "lahta-waterfront",
+      "gulf",
       "gps",
       "voyage-crew",
       "voyage-friends",
@@ -18,7 +18,6 @@ export async function loadArt() {
       "town-map",
       "pier-map",
       "cabin-map",
-      "water",
       "wave-water",
       "boat-top0",
       "boat-top1",
