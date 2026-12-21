@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru" class="neva">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Гриша и Маша: приключение на Неве</title>
+  <link rel="icon" type="image/svg+xml" href="img/system/rpgatlas-logo.svg">
+  <link rel="stylesheet" href="css/play.css">
+  <link rel="stylesheet" href="css/demo.css">
+</head>
+
+<body>
+<header><strong>⚓ &nbsp;Гриша и Маша</strong><span>ПРИКЛЮЧЕНИЕ НА НЕВЕ</span><button id="audio">Звук включён</button></header>
+<main>
+ <aside><div class="paper"><small>МАРШРУТ</small><h2 id="guide-location">Санкт-Петербург</h2>
+ <canvas id="chart" width="216" height="108" aria-label="Мини-карта"></canvas></div>
+ <div class="paper"><small>ЗНАЧКИ &nbsp; <b id="guide-badges">0</b> / 11</small><div id="pins"></div></div></aside>
+ <section class="frame"><div id="stage"><canvas id="gamecanvas" aria-label="Игровая карта"></canvas><p id="demo-loading">Собираем экипаж…</p></div></section>
+ <aside><div class="paper"><small>СУДОВОЙ ЖУРНАЛ</small><h2 id="guide-chapter"></h2><p id="guide-objective"></p><small id="guide-phase"></small><span hidden id="guide-timer"></span></div>
+ <div class="help">WASD / стрелки — идти<br>Enter / Z — действие<br>Esc — меню и запись<br>Можно нажать на цель</div></aside>
+</main>
+<footer><span id="guide-toast" role="status"></span><span id="award" aria-live="polite"></span></footer>
+<nav><button data-action="left">←</button><button data-action="up">↑</button><button data-action="down">↓</button><button data-action="right">→</button><button data-action="cancel">Меню</button><button data-action="ok">Действие</button></nav>
+  <script src="js/assets.js"></script>
+  <script src="js/runtime/messages.js"></script>
+  <script src="js/runtime/input.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/plugins.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+    window.RPGAtlasDeps = { Assets, AtlasBuiltins: window.AtlasBuiltins, DataDefaults: window.DataDefaults, Music: window.Music, RA: window.RA, Sfx: window.Sfx };
+  </script>
+  <script src="js/quests.js"></script>
+  <script src="js/journal-view.js"></script>
+  <script type="module" src="/src/demo/main.ts"></script>
+</body>
+</html>
