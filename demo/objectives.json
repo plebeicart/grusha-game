@@ -1,0 +1,51 @@
+[
+  {
+    "id": 1,
+    "chapter": "1 · Где мы вообще находимся?",
+    "mapId": 1,
+    "eventId": null,
+    "kind": "offer"
+  },
+  {
+    "id": 2,
+    "chapter": "2 · Ожидание флота",
+    "mapId": 1,
+    "eventId": 5,
+    "kind": "offer"
+  },
+  {
+    "id": 3,
+    "chapter": "2 · Ожидание флота",
+    "mapId": 1,
+    "eventId": 6,
+    "kind": "task"
+  },
+  {
+    "id": 4,
+    "chapter": "3 · Морской таможенный контроль",
+    "mapId": 2,
+    "eventId": 1,
+    "kind": "offer"
+  },
+  {
+    "id": 5,
+    "chapter": "4 · Капитан Гриша",
+    "mapId": 3,
+    "eventId": 1,
+    "kind": "offer"
+  },
+  {
+    "id": 6,
+    "chapter": "5 · Приплыли",
+    "mapId": 3,
+    "eventId": 2,
+    "kind": "offer"
+  },
+  {
+    "id": 7,
+    "chapter": "По рекам и каналам",
+    "mapId": 3,
+    "eventId": null,
+    "kind": "offer"
+  }
+]

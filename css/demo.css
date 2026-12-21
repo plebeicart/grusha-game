@@ -1,0 +1,131 @@
+.neva body{background:radial-gradient(ellipse at 50% 30%,#246375,#102d40 78%);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1.6vw;color:#fff4d8;font-family:system-ui,sans-serif;user-select:none;touch-action:manipulation}
+header,footer,main,nav{width:min(100%,1500px);display:flex;align-items:center;gap:14px}
+header{margin-bottom:14px;letter-spacing:2px;font-size:12px}
+header strong{font: bold 26px Georgia;color:#ffd378;letter-spacing:0}
+button{color:#133447;font:inherit;font-weight:bold;background:#ffcf74;border:0;border-bottom:4px solid #bb693d;border-radius:8px;cursor:pointer;padding:9px 14px;touch-action:none}
+button:active,button:focus-visible{background:#fff1b1;outline:3px solid #39cfc1}
+#audio{margin-left:auto;font-size:13px;background:#d1ede0;border-color:#78a69d}
+main{display:grid;grid-template-columns: minmax(155px,1fr) minmax(0,4fr) minmax(155px,1fr);align-items:start}
+.frame{position:relative;width:100%;aspect-ratio:4/3;max-height:76dvh;align-self:center}
+#stage{overflow:hidden;box-shadow:0 0 0 4px #f7d191,0 0 0 9px #132f43,0 14px 40px #041e32}
+#demo-loading{position:absolute;inset:30%;z-index:5}
+aside{display:grid;gap:14px;min-width:0}
+.paper{background:#fff1d2;color:#1c4253;border:3px solid #dcac73;padding:14px;border-radius:10px;box-shadow:0 5px #0e2b3f}
+small{font-size:12px;letter-spacing:1px;color:#a54735;font-weight:800}
+h2{font:bold clamp(17px,1.55vw,24px)/1.14 Georgia;margin:9px 0}
+#chart{width:100%;image-rendering:pixelated;border-radius:5px}
+#pins{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+.pin{aspect-ratio:1;display:grid;place-items:center;font-size:18px;border-radius:50%;background:#dfcdae;color:#a28762}
+.earned{background:#ffbf48;color:#7b3423;border:2px solid #bf632e}
+.help{font-size:14px;line-height:2;color:#b8d7dc}
+footer{height:46px;justify-content:center;font-weight:bold;text-align:center}
+#guide-toast:not(.visible){display:none}
+#award{color:#ffda8a}
+nav{display:none;justify-content:center}
+.neva .titlewin{inset:0;background:linear-gradient(#16405c47,transparent 55%,#07283c80),url('../demo/art/summer.png') center/cover;image-rendering:pixelated;pointer-events:none}
+.neva .title-name{font:bold 51px/1.04 Georgia;max-width:620px;margin:36px auto;color:#fff8df;text-shadow:0 4px #14334b,2px 0 #14334b,-2px 0 #14334b,0 -2px #14334b}
+.title-sub,.neva .quest-hud,.world-prompt{display:none}
+.neva .titlemenu{top:73%;font-size:25px;min-width:320px}
+.neva .win{background:#15384def;border:3px solid #f8d592;color:#fff4dd}
+.neva .sel{background:#307a83!important}
+.neva .msg-text,.neva .msg-name{font-size:24px;line-height:1.24}
+.neva .msg-name{top:-39px}
+.world-marker{position:absolute;z-index:5;pointer-events:none;width:32px;height:40px;margin:-40px -16px;background:#ffd146;border:3px solid #703924;border-radius:50%;text-align:center;animation:bob .8s infinite;color:#542a20;font:bold 29px/34px monospace}
+.world-marker:before{content:'!'}
+.world-marker.direction{animation:none;margin:-16px;transform:rotate(var(--direction));height:32px;line-height:24px}
+.world-marker.direction:before{content:'➜'}
+.scene{position:absolute;inset:0;z-index:81;background:#123249;display:flex;align-items:center;flex-direction:column;justify-content:center;font:bold 23px/1.2 system-ui;text-align:center;gap:9px;touch-action:none;color:#fff3d4}
+.scene h2{margin:0;color:#ffcf76;font-size:31px}
+.scene canvas{image-rendering:pixelated;width:720px;height:360px;touch-action:none;border-radius:8px}
+.scene .caption{height:58px;max-width:730px;display:grid;place-items:center}
+.scene .buttons{display:flex;gap:15px}
+.scene button{min-width:130px;font-size:23px}
+.scene button[hidden]{display:none}
+.scene .meter{color:#95e4d7}
+.phone{background:linear-gradient(#0b2031aa,#102638ef),url('../demo/art/summer.png') center/cover}
+.device{width:490px;background:#dcf4ea;border:10px solid #101e2c;border-radius:30px;overflow:hidden;font:22px/1.25 system-ui;color:#133348}
+.device strong{display:block;background:#227580;padding:10px;color:white}
+.chat{height:392px;overflow:hidden;padding:5px 12px}
+.chat div{background:white;border-radius:15px 15px 15px 1px;padding:7px 13px;width:fit-content;max-width:90%;text-align:left;margin:6px 0;animation:arrive .32s ease-out}
+.chat .mine{margin-left:auto;background:#ffe4a3;border-radius:15px 15px 1px 15px}
+@keyframes arrive{from{transform:translateY(12px);opacity:0}}
+.typing{font:18px/34px system-ui;color:#236574;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{opacity:.5}}
+.next-day{animation:day 2.4s both;position:absolute;inset:0;background:#061b29;display:grid;place-items:center;font:bold 42px Georgia}
+@keyframes day{0%,100%{opacity:0}30%,80%{opacity:1}}
+@media(pointer:coarse),(max-width:900px){nav{display:flex;gap:5px}nav button{padding:10px 2px;min-width:12%;font-size:16px;flex:auto}.help{display:none}}
+@media(max-width:900px) and (orientation:portrait){
+ main{display:flex;flex-wrap:wrap;gap:8px}.frame{order:3;max-height:55dvh;margin-top:5px}
+ aside{width:33%}aside:last-child{width:calc(67% - 8px)}
+ .paper{padding:5px;border-width:2px;font-size:13px}.paper p,h2{margin:3px 0}
+ aside:first-child .paper+div,header span,.paper small:first-child,#guide-phase{display:none}
+ #guide-location{font-size:13px}header strong{font-size:19px}#chart{max-height:65px}
+ footer{font-size:12px;line-height:1.1}header{margin-bottom:5px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ header,.help,aside:first-child .paper+div{display:none}
+ main{grid-template-columns:1fr min(58vw,104dvh) 1fr;gap:8px}
+ .paper{padding:4px;font-size:12px;overflow-wrap:anywhere}h2{font-size:15px}
+ footer{height:20px;font-size:11px}nav button{padding:5px}.neva body{padding:0 4px}
+ .frame{max-height:calc(100dvh - 70px)}
+}
+
+/* Neva · restrained pixel RPG visual system. Font distributed with SIL OFL. */
+@font-face{font-family:'Neva Pixel';src:url('../demo/fonts/PressStart2P-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+.neva body{background:#242d34;color:#d9d7c6;font:11px/1.8 'Neva Pixel',monospace}
+.neva header{font-family:'Neva Pixel',monospace;font-size:8px;letter-spacing:1px;color:#b1bdbb}
+.neva header strong{font:14px/1.6 'Neva Pixel',monospace;color:#d3bc83}
+.neva button{font-family:'Neva Pixel',monospace;font-weight:400;font-size:12px;line-height:1.6;background:#475958;color:#ece8d6;border:2px solid #9aab9e;border-bottom-color:#232e33;border-radius:0;box-shadow:inset 2px 2px #71847b,inset -2px -2px #2c3c3e,2px 2px #101c24}
+.neva button:active,.neva button:focus-visible{background:#687b70;outline:2px solid #d5bd85;outline-offset:2px}
+.neva #audio{font-size:9px;background:#3e5054;border-color:#83998d;color:#e3ddbd}
+.neva .paper{background:#283c46;color:#e0e0cb;border:2px solid #aeb8a2;border-radius:0;box-shadow:inset 0 0 0 3px #162832,4px 4px #111f26;padding:16px 12px}
+.neva small{font-family:'Neva Pixel',monospace;font-size:9px;line-height:1.7;letter-spacing:0;color:#c7af78;font-weight:400}
+.neva h2{font:13px/1.7 'Neva Pixel',monospace;margin:10px 0;color:#e8e3cb}
+.neva #guide-objective{font-size:10px;line-height:1.9}
+.neva #chart{border:2px solid #718a85;border-radius:0}
+.neva .pin{border-radius:0;font:14px/1 'Neva Pixel';background:#20313b;color:#6d827e;border:1px solid #576e6d}
+.neva .earned{background:#a78c56;color:#f5e4ad;border-color:#e4c990;box-shadow:inset 0 0 0 2px #776747}
+.neva .help{font:9px/2 'Neva Pixel',monospace;color:#a6b8b2}
+.neva #stage{--font-text:'Neva Pixel',monospace;--font-menu:'Neva Pixel',monospace;box-shadow:0 0 0 2px #b1b89e,0 0 0 6px #152731,0 8px 0 6px #101f28}
+.neva .win,.neva .msg-name{background:#243a45f5;border:2px solid #bac0a5;border-radius:0;color:#eee8cf;box-shadow:inset 0 0 0 3px #142731,4px 4px #101c26}
+.neva .win{font-family:'Neva Pixel',monospace;line-height:1.8}
+.neva .win-title{font:16px/1.6 'Neva Pixel',monospace;color:#d2be8b}
+.neva .msg-text{font:17px/1.7 'Neva Pixel',monospace}
+.neva .msg-name{font:15px/1.7 'Neva Pixel',monospace;color:#e0c58c;top:-35px}
+.neva .msg-face{border-radius:0;border:1px solid #80968b;background:#425454}
+.neva .menu-list li{padding:9px 12px}
+.neva .sel{background:#536d69!important;box-shadow:inset 3px 0 #cfb779}
+.neva .titlewin{background:linear-gradient(#1b2c3520,#14293330 50%,#132630a0),url('../demo/art/summer.png') center/cover}
+.neva .title-name{font:30px/1.55 'Neva Pixel',monospace;letter-spacing:0;max-width:680px;margin:32px auto;color:#f1e7c6;text-shadow:3px 3px #172e3b,-1px -1px #172e3b}
+.neva .titlemenu{font:18px/1.5 'Neva Pixel',monospace;top:69%;min-width:340px}
+.neva .scene{font:16px/1.7 'Neva Pixel',monospace;background:#24363f;color:#eee3c6;gap:6px}
+.neva .scene h2{font:22px/1.5 'Neva Pixel',monospace;color:#dcc38c}
+.neva .scene .meter{font:12px/1.6 'Neva Pixel',monospace;color:#a6c1af}
+.neva .scene .caption{font-size:14px;line-height:1.8;height:60px}
+.neva .scene canvas{border:2px solid #a0ac97;border-radius:0}
+.neva .scene button{font-size:14px;min-width:100px;padding:8px 16px}
+.neva .device{font:15px/1.7 'Neva Pixel',monospace;background:#c0c7ae;border:8px solid #17282f;border-radius:0;color:#213b40;box-shadow:0 0 0 2px #7f948a}
+.neva .device strong{font-size:14px;background:#384f57;color:#e6dbb9;padding:12px}
+.neva .chat div{border-radius:0;border:2px solid #8e9c88;background:#e1e2c6;padding:8px 10px;box-shadow:2px 2px #6b837c;margin:8px 0}
+.neva .chat .mine{background:#c9bd97;border-radius:0;border-color:#9c906a}
+.neva .typing{font:12px/28px 'Neva Pixel',monospace;color:#3d5a58}
+.neva .next-day{font:26px/1.8 'Neva Pixel',monospace}
+.neva .world-marker{border-radius:0;width:26px;height:34px;background:#cbb57a;border:2px solid #384843;color:#223a44;font:24px/29px 'Neva Pixel',monospace;box-shadow:2px 2px #1c3038}
+.neva footer{font:10px/1.7 'Neva Pixel',monospace;color:#b9c9b9;font-weight:400}
+.neva #award{color:#d7c18d}
+.neva #demo-loading{font:16px/2 'Neva Pixel',monospace;color:#dfc98e;background:#203541;padding:20px;inset:30% 16%;text-align:center}
+@media(max-width:900px){.neva nav button{font-size:10px;padding:10px 3px}.neva header strong{font-size:11px}.neva header span{font-size:7px}.neva #audio{font-size:8px;padding:8px}.neva small{font-size:8px}.neva h2{font-size:10px;line-height:1.6}.neva #guide-objective{font-size:8px;line-height:1.8}.neva .paper{padding:7px}.neva #guide-location{font-size:8px}.neva footer{font-size:8px}.neva .help{font-size:7px}.neva .frame{margin-top:8px}}
+@media(orientation:landscape) and (max-height:600px){.neva .paper{padding:6px}.neva h2{font-size:8px}.neva #guide-objective{font-size:7px}.neva nav button{font-size:8px;padding:6px}.neva footer{font-size:6px}}
+
+/* Aboard: fixed cinematic seats, conversations instead of walking. */
+.neva.aboard nav [data-action]:not([data-action="cancel"]){display:none}
+.neva.aboard .help{font-size:0}
+.neva.aboard .help::after{content:'Нажмите на пассажира · 1–4 — разговор · Enter — продолжить · Esc — меню и запись';font-size:11px}
+.neva .msg-face canvas{display:block;width:100%;height:100%;flex:none;object-fit:contain;image-rendering:pixelated}
+.neva.aboard .world-marker,.neva.aboard .world-prompt,.neva.aboard #chart{display:none!important}
+
+.neva .deck-passengers{position:absolute;inset:0;pointer-events:none;z-index:6}
+.neva .deck-passengers[hidden]{display:none}
+.neva .deck-passenger{position:absolute;pointer-events:auto;background:transparent;border:2px solid transparent;box-shadow:none;padding:0;cursor:pointer;border-radius:4px}
+.neva .deck-passenger:hover,.neva .deck-passenger:focus-visible{background:#e8da9022;border-color:#e8da90;outline:none;box-shadow:0 0 8px #f4e3a8}
+.neva .deck-passenger.current::before{content:'!';position:absolute;left:50%;top:-22px;transform:translateX(-50%);background:#d5bd79;color:#263c43;border:2px solid #263c43;font:22px/30px 'Neva Pixel',monospace;width:30px;text-align:center;pointer-events:none}
