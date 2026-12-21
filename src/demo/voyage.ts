@@ -564,8 +564,8 @@ export function paintDeck(g: Paint, t: number) {
       y: 255 + 2 * sin(t * 2.5),
       w: 650,
       seats: [
-        [1, 0.37, 0.35],
-        [2, 0.43, 0.18],
+        [1, 0.54, 0.21],
+        [2, 0.44, 0.3],
       ],
     },
   ];

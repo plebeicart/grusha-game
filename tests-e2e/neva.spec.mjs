@@ -134,11 +134,13 @@ test("Neva phone, map choice, walking and autosave", async ({ page }) => {
     .locator('[data-scene="waves"]')
     .getByRole("button", { name: "В путь" })
     .click();
+  await page.screenshot({ path: "test-results/neva-restored-waves.png" });
   await page
     .locator('[data-scene="waves"]')
     .getByRole("button", { name: "Дальше", exact: true })
     .click({ timeout: 80000 });
   await page.locator('[data-scene="stop"]').waitFor();
+  await page.screenshot({ path: "test-results/neva-restored-lahta.png" });
   while (await page.locator('[data-scene="stop"]').count()) {
     await page.keyboard.press("Enter");
     await page.waitForTimeout(500);
