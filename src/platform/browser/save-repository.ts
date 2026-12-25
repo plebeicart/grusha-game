@@ -34,8 +34,7 @@ function gameId(): string | undefined {
 
 /** "rpgatlas_<gameId>_save_<slot>" or "rpgatlas_save_<slot>" — verbatim from
  *  the engine's saveKey(). */
-export function saveKey(slot: number | string): string {
-  const id = gameId();
+export function saveKey(slot: number | string, id = gameId()): string {
   return id ? "rpgatlas_" + id + "_save_" + slot : "rpgatlas_save_" + slot;
 }
 
@@ -55,11 +54,11 @@ export class BrowserSaveRepository implements SaveRepository {
 
   /** The full stored slot payload ({ ts, mapName, level, data }) or null.
    *  Reads the current key, then the pre-rebrand "driftwood_*" fallback. */
-  readSlot(slot: number): any | null {
+  readSlot(slot: number, id = gameId()): any | null {
     try {
       const raw =
-        this.driver.getItem(saveKey(slot)) ||
-        this.driver.getItem(saveKey(slot).replace(/^rpgatlas/, "driftwood"));
+        this.driver.getItem(saveKey(slot, id)) ||
+        this.driver.getItem(saveKey(slot, id).replace(/^rpgatlas/, "driftwood"));
       if (!raw) return null;
       return JSON.parse(raw);
     } catch {

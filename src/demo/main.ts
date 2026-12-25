@@ -1,3 +1,4 @@
+import { installCollection } from "./snowy";
 import { ctx } from "../engine/state/engine-context";
 import { autosaveNow } from "../engine/state/save";
 import { attachQuestGuide } from "../engine/quest-guide";
@@ -51,6 +52,7 @@ function attachTouchControls(): void {
 }
 
 async function start(): Promise<void> {
+  installCollection();
   const [project, assets, objectives, ambient] = await Promise.all([
     readJson("demo/project.json"),
     readJson("demo/assets.json"),
@@ -62,7 +64,6 @@ async function start(): Promise<void> {
     NevaObjectives: objectives,
     RPGATLAS_PROJECT: project,
     RPGATLAS_ASSETS: assets,
-    RPGATLAS_GAME_ID: "neva-grisha-masha-v1",
     Neva: {
       ...story,
       ...voyage,
@@ -85,6 +86,7 @@ async function start(): Promise<void> {
 
 start().catch((error: unknown) => {
   const loading = document.getElementById("demo-loading");
+  document.getElementById("snowy")?.remove();
   if (loading)
     loading.textContent = "Не удалось загрузить игру. Обновите страницу.";
   console.error(error);

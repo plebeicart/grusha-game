@@ -29,6 +29,10 @@ function gamePage() {
         "demo/assets.json",
         "demo/ambient.json",
         "demo/objectives.json",
+        "demo/art/love.webp",
+        "demo/art/secret.webp",
+        "demo/art/voyage-empty.png",
+        "demo/art/neva-sunset.webp",
       ]);
       for (const [, url] of source.matchAll(/(?:src|href)="([^"]+)"/g)) {
         if (url !== "/src/demo/main.ts") files.add(url);
@@ -59,7 +63,7 @@ function gamePage() {
       }
       for (const fileName of files) {
         if (
-          !/^(?:LICENSE|(?:demo|js|css|img)\/[\w./-]+\.(?:png|svg|ttf|txt|css|js|json|mp3|wav|ogg|mp4|webm))$/.test(
+          !/^(?:LICENSE|(?:demo|js|css|img)\/[\w./-]+\.(?:png|webp|svg|ttf|txt|css|js|json|mp3|wav|ogg|mp4|webm))$/.test(
             fileName,
           ) ||
           fileName.includes("..")
