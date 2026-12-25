@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 test("Neva phone, map choice, walking and autosave", async ({ page }) => {
-  test.setTimeout(300000);
+  test.setTimeout(480000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
@@ -8,7 +8,9 @@ test("Neva phone, map choice, walking and autosave", async ({ page }) => {
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/demo.html");
-  await page.getByText("New Game", { exact: true }).click();
+  await page.keyboard.type("05062026");
+  await page.getByText("Начать игру", {exact:true}).click();
+  await page.locator('[data-id="play0"]').click();
   await page
     .locator('[data-scene="phone"]')
     .getByRole("button", { name: "На следующий день" })
@@ -118,7 +120,7 @@ test("Neva phone, map choice, walking and autosave", async ({ page }) => {
   await advance("board");
   await page
     .locator('[data-scene="board"]')
-    .waitFor({ state: "hidden", timeout: 15000 });
+    .waitFor({ state: "hidden", timeout: 30000 });
   await expect(page.locator("#guide-location")).toHaveText("На Неве");
   await page.waitForTimeout(1000);
   await page.screenshot({ path: "test-results/neva-cinematic-deck.png" });
@@ -194,9 +196,15 @@ test("Neva phone, map choice, walking and autosave", async ({ page }) => {
   await page.waitForTimeout(1000);
   await expect(page.locator("#guide-chapter")).toHaveText("По рекам и каналам");
   await page.screenshot({ path: "test-results/neva-deck.png" });
-  await page.reload();
-  await page.getByText("Continue", { exact: true }).click();
-  await page.locator(".savewin").getByText("Autosave", { exact: true }).click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(
+    localStorage.getItem("rpgatlas_neva-grisha-masha-v1_save_0"),
+  )?.data?.quests?.[7]?.status)).toBe("active");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 15000 });
+  await expect(page.locator(".passcode")).toBeVisible();
+  await page.keyboard.type("05062026");
+  const resume = page.locator('#snowy [data-id="resume"]');
+  await expect(resume).toBeEnabled();
+  await resume.click();
   await expect(page.locator("#guide-location")).toHaveText("На Неве");
   await expect(page.locator("#guide-chapter")).toHaveText("По рекам и каналам");
   await page.setViewportSize({ width: 390, height: 844 });

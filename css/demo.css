@@ -129,3 +129,6 @@ nav{display:none;justify-content:center}
 .neva .deck-passenger{position:absolute;pointer-events:auto;background:transparent;border:2px solid transparent;box-shadow:none;padding:0;cursor:pointer;border-radius:4px}
 .neva .deck-passenger:hover,.neva .deck-passenger:focus-visible{background:#e8da9022;border-color:#e8da90;outline:none;box-shadow:0 0 8px #f4e3a8}
 .neva .deck-passenger.current::before{content:'!';position:absolute;left:50%;top:-22px;transform:translateX(-50%);background:#d5bd79;color:#263c43;border:2px solid #263c43;font:22px/30px 'Neva Pixel',monospace;width:30px;text-align:center;pointer-events:none}
+
+/* Keep both hulls visible while talking on the pier and on deck. */
+.neva:is(.at-pier,.aboard) .msgwin:not(.msg-custom-layout){top:44px;bottom:auto}

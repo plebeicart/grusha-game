@@ -92,6 +92,7 @@ function element() {
   }
   return Object.assign(new EventTarget(), {
     dataset: {},
+    hasAttribute() { return false; },
     style: { setProperty() {} },
     classList: {
       toggle() {},

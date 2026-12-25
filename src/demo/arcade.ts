@@ -118,11 +118,11 @@ function waveField(g: Brush, run: WaveRun) {
   g.globalAlpha = 0.24;
   dot(g, 0, 0, 49, "#183b43", 66);
   g.globalAlpha = 1;
-  const boat = art("boat-top0"),
+  const boat = art("neva-cruiser-overhead"),
     width = 100,
     height = (width * boat.height) / boat.width;
   const top = -height * 0.68;
-  spray(g, 0, top + height * 0.88, t, 0.9, 115, true);
+  spray(g, 0, top + height * 0.84, t, 0.9, 115, true);
   g.save();
   g.beginPath();
   g.rect(-width / 2, top, width, height * 0.91);

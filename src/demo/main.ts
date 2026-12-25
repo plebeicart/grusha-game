@@ -1,3 +1,7 @@
+import { loadGingerArt } from "./ginger-art";
+import { installDebugMenu } from "./debug-menu";
+import { isDebugPreview } from "./debug-session";
+import { installCollection } from "./snowy";
 import { ctx } from "../engine/state/engine-context";
 import { autosaveNow } from "../engine/state/save";
 import { attachQuestGuide } from "../engine/quest-guide";
@@ -51,18 +55,23 @@ function attachTouchControls(): void {
 }
 
 async function start(): Promise<void> {
+  let canOpenDebugMenu = () => false;
+  installDebugMenu(() => canOpenDebugMenu());
+  if (isDebugPreview()) {
+    const { installDebugPreview } = await import("./debug-preview");
+    installDebugPreview();
+  } else canOpenDebugMenu = installCollection();
   const [project, assets, objectives, ambient] = await Promise.all([
     readJson("demo/project.json"),
     readJson("demo/assets.json"),
     readJson("demo/objectives.json"),
     readJson("demo/ambient.json"),
   ]);
-  await loadArt();
+  await Promise.all([loadArt(), loadGingerArt()]);
   Object.assign(window, {
     NevaObjectives: objectives,
     RPGATLAS_PROJECT: project,
     RPGATLAS_ASSETS: assets,
-    RPGATLAS_GAME_ID: "neva-grisha-masha-v1",
     Neva: {
       ...story,
       ...voyage,
@@ -85,6 +94,7 @@ async function start(): Promise<void> {
 
 start().catch((error: unknown) => {
   const loading = document.getElementById("demo-loading");
+  document.getElementById("snowy")?.remove();
   if (loading)
     loading.textContent = "Не удалось загрузить игру. Обновите страницу.";
   console.error(error);

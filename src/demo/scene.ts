@@ -1,16 +1,26 @@
+import { isDebugPreview, previewOverlayActive } from "./debug-session";
 import { ctx } from "../engine/state/engine-context";
 import { G } from "../engine/state/game-state";
 import { Sfx } from "../shared/deps";
 const images = new Map<string, HTMLImageElement | HTMLCanvasElement>();
 export const art = (name: string) => images.get(name)!;
+export const MAIN_CRUISER = "neva-cruiser-ready";
 export async function loadArt() {
   await Promise.all(
     [
       "panorama",
       "gulf",
       "gps",
-      "voyage-crew",
-      "voyage-friends",
+      "neva-cruiser",
+      "neva-cruiser-seats",
+      "neva-cruiser-near-seat",
+      "neva-cruiser-foreground",
+      "neva-seated-father",
+      "neva-seated-mother",
+      "neva-seated-grisha",
+      "neva-seated-masha",
+      "neva-cruiser-aft-rail",
+      "neva-cruiser-overhead",
       "propeller",
       "kelp0",
       "kelp1",
@@ -19,11 +29,8 @@ export async function loadArt() {
       "pier-map",
       "cabin-map",
       "wave-water",
-      "boat-top0",
       "boat-top1",
-      "boat0",
       "boat1",
-      "boat2",
       "boat3",
       "grisha",
       "masha",
@@ -58,6 +65,26 @@ export async function loadArt() {
       images.set(n, i);
     }),
   );
+  // Match the driver's two grips to the rim in the 1280 × 640 hull artwork.
+  // The near chair sits in front of the driver's legs, behind its passenger.
+  // The rear bench stays clear until boarding.
+  const hull = art("neva-cruiser");
+  const ready = document.createElement("canvas");
+  ready.width = hull.width;
+  ready.height = hull.height;
+  const g = ready.getContext("2d")!;
+  g.imageSmoothingEnabled = false;
+  g.drawImage(hull, 0, 0);
+  g.drawImage(art("neva-cruiser-seats"), 0, 0);
+  g.drawImage(art("neva-seated-father"), 592, 113, 222, 206);
+  // Reuse the actual backrests as occluders, leaving the cushions behind.
+  g.drawImage(art("neva-cruiser-seats"), 559, 175, 95, 155, 559, 175, 95, 155);
+  const chair = art("neva-cruiser-near-seat");
+  g.drawImage(chair, 681, 301);
+  g.drawImage(art("neva-seated-mother"), 695, 247, 185, 210);
+  g.drawImage(chair, 0, 0, 95, 155, 681, 301, 95, 155);
+  g.drawImage(art("neva-cruiser-foreground"), 0, 0);
+  images.set(MAIN_CRUISER, ready);
 }
 let muted = false;
 export function muteAudio(value: boolean) {
@@ -76,7 +103,7 @@ export function sound(name: string) {
     );
 }
 export function badge(id: number) {
-  if (G.inv.item[id]) return;
+  if (isDebugPreview() || G.inv.item[id]) return;
   G.inv.item[id] = 1;
   G.vars[1] = (G.vars[1] || 0) + 1;
   document.querySelector("#award")!.textContent =
@@ -148,6 +175,10 @@ export async function runScene(
           if (abort.signal.aborted) return resolve();
           const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
           last = now;
+          if (previewOverlayActive()) {
+            requestAnimationFrame(frame);
+            return;
+          }
           if (!document.hidden) t += dt;
           const beat = Math.floor(t * 5);
           if (

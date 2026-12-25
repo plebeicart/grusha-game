@@ -155,7 +155,7 @@ function buildSavePayload(): any {
   };
 }
 
-async function applySave(d: any): Promise<void> {
+export async function applySave(d: any): Promise<void> {
   // A hosted game can migrate its own content identifiers before restoring
   // the standard engine payload. Ordinary projects use the payload unchanged.
   if (typeof ctx.saveMigration === "function") d = ctx.saveMigration(d);

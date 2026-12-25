@@ -27,8 +27,8 @@ export function attachDeck() {
   for (const [index, name] of [
     "Папа",
     "Мама",
-    "Дядя Лёша",
-    "Тётя Ира",
+    "Витя",
+    "Друг Вити",
   ].entries()) {
     const button = document.createElement("button");
     button.className = "deck-passenger";
@@ -99,6 +99,10 @@ export function attachDeck() {
   Plugins.hooks.update.push(() => {
     panel.hidden = !ready();
     document.documentElement.classList.toggle("aboard", aboard());
+    document.documentElement.classList.toggle(
+      "at-pier",
+      ctx.scene === "map" && ctx.map?.id === 2,
+    );
     const target =
       G.quests[5]?.status === "active"
         ? 1

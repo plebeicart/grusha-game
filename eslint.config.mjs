@@ -17,11 +17,14 @@ export default [
     // so everything under src/ is linted.
     ignores: [
       "dist/**",
+      "dist-pages/**",
+      ".pages-source/**",
       "node_modules/**",
       "src-tauri/**",
       "js/**",
       "tests/**",
       "tools/**",
+      "qa/**",
       "wiki/**",
       // Project Beacon MP5: the bundled server output (esbuild) + the DO's
       // generated worker are build artifacts, not source.

@@ -14,7 +14,7 @@ import { el, esc, sysBgm } from "../util.js";
 import { UIStack, removeUI, showList } from "../ui-stack.js";
 import { ctx, fns } from "../state/engine-context.js";
 import { G, makeActor } from "../state/game-state.js";
-import { slotInfo, saveLoadMenu, loadSlots } from "../state/save.js";
+import { applySave, slotInfo, saveLoadMenu, loadSlots } from "../state/save.js";
 import { defaultWorld } from "../state/default-world.js";
 import { clearTickTimers } from "../../shared/sim/timers.js";
 import { applyWindowTone } from "../state/window-tone.js";
@@ -110,6 +110,23 @@ export async function toTitle(): Promise<void> {
 fns.toTitle = toTitle;
 
 export async function showTitle(): Promise<void> {
+  const choose = (window as Window & { RPGATLAS_TITLE?: () => Promise<number | null> }).RPGATLAS_TITLE;
+  if (choose) {
+    const slot = await choose();
+    await fadeTo(1, 150);
+    if (slot === null) await newGame();
+    else {
+      try { await applySave(slotInfo(slot).data); }
+      catch {
+        await fadeTo(0, 150);
+        window.alert("Не удалось открыть сохранение.");
+        return showTitle();
+      }
+    }
+    await render();
+    await fadeTo(0, 300);
+    return;
+  }
   Music.play(sysBgm("title"));
   const tw = el("div", "titlewin");
   tw.appendChild(
