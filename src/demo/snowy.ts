@@ -168,10 +168,11 @@ export function installCollection() {
             <svg class="crystal" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke="currentColor" fill="${done ? "currentColor" : "none"}" d="M11 1h2v3l3-2 1 2-4 3v3l3-2 1-4 2 1-1 3 3-2 1 2-3 2 3 1-1 2-5-2-2 1 2 1 5-2 1 2-3 1 3 2-1 2-3-2 1 3-2 1-1-4-3-2v3l4 3-1 2-3-2v3h-2v-3l-3 2-1-2 4-3v-3l-3 2-1 4-2-1 1-3-3 2-1-2 3-2-3-1 1-2 5 2 2-1-2-1-5 2-1-2 3-1-3-2 1-2 3 2-1-3 2-1 1 4 3 2V7L7 4l1-2 3 2Z"/>
             </svg></span>`;
-          return `<section><img class="cover" src="${s.id === ginger ? illustration() : "demo/art/" + s.cover}" alt=""><h3>${s.name}</h3>${done ? "Завершено" : "Пройдено"} ${Math.round((100 * n) / (s.levels.length || 1))}% ${reward}${meter(n, s.levels.length || 1)}${button("play" + i, "Начать сначала")}${save ? button("load" + i, "Продолжить") : ""}</section>`;
+          return `<section><img class="cover" ${s.id === ginger ? "data-kitchen-cover" : `src="demo/art/${s.cover}"`} alt=""><h3>${s.name}</h3>${done ? "Завершено" : "Пройдено"} ${Math.round((100 * n) / (s.levels.length || 1))}% ${reward}${meter(n, s.levels.length || 1)}${button("play" + i, "Начать сначала")}${save ? button("load" + i, "Продолжить") : ""}</section>`;
         })
         .join("")}${back}</div>`,
     );
+    illustration(view.querySelector<HTMLImageElement>("[data-kitchen-cover]")!);
   }
   async function fullscreen(on: boolean) {
     try {
@@ -336,4 +337,5 @@ export function installCollection() {
     document.body.append(toast);
     setTimeout(() => toast.remove(), 2600);
   }, 300);
+  return () => unlocked && !busy;
 }

@@ -1,3 +1,5 @@
+import { gingerArtReady } from "./ginger-art";
+import { isDebugPreview, previewOverlayActive } from "./debug-session";
 import { audioVol } from "../engine/state/player-options";
 import { read, write, ginger, completeStory } from "./collection";
 import { paint, targets, pieces, treats, type Mark } from "./hearth";
@@ -8,6 +10,7 @@ export function kitchen(
   resume: boolean,
   gift: boolean,
   home: () => void,
+  debugStage?: number,
 ) {
   const key = ginger + ":run";
   let state = {
@@ -17,7 +20,20 @@ export function kitchen(
     marks: [] as Mark[],
     start: 0,
   };
-  if (resume && !gift) {
+  if (debugStage !== undefined && isDebugPreview()) {
+    state.stage = debugStage;
+    if (debugStage >= 6 && debugStage <= 10)
+      state.marks = [
+        [12, 86, 132, "#fff9ea"],
+        [12, 153, 130, "#fff9ea"],
+        [16, 68, 120, "#fff9ea"],
+        [16, 174, 118, "#fff9ea"],
+        [3, 83, 129, "#fff9ea"],
+        [3, 164, 129, "#fff9ea"],
+        [14, 62, 132, "#fff9ea"],
+        [20, 119, 124, "#fff9ea"],
+      ];
+  } else if (resume && !gift) {
     try {
       const data = JSON.parse(read(key) || "null");
       if (
@@ -44,7 +60,7 @@ export function kitchen(
   const still = read("motion") === "off";
   const ac = window.AudioContext ? new AudioContext() : null;
   function bell(hz: number, ch = "se") {
-    if (!ac || !audioVol(ch)) return;
+    if (!ac || !audioVol(ch) || previewOverlayActive()) return;
     const osc = ac.createOscillator(),
       gain = ac.createGain(),
       t = ac.currentTime;
@@ -91,7 +107,7 @@ export function kitchen(
   const elapsed = () => (performance.now() - since) / 1000;
   const oven = () => (start ? (Date.now() - start) / 1000 : 0);
   function save() {
-    if (gift) return;
+    if (gift || isDebugPreview()) return;
     write(key, JSON.stringify({ stage, n, shape, marks, start }));
     write(ginger + ":time", String(stage === 10 ? 0 : Date.now()));
   }
@@ -231,7 +247,11 @@ export function kitchen(
             ? "Домик спасён! Настоящая красота должна жить вечно!"
             : "Домик пал, но его вкус останется в наших сердцах!") +
           "<p>❄ " +
-          (fresh ? "Снежинка получена!" : "Снежинка уже в коллекции") +
+          (isDebugPreview()
+            ? "Отладочный просмотр"
+            : fresh
+              ? "Снежинка получена!"
+              : "Снежинка уже в коллекции") +
           "</p>" +
           btn("В главное меню", "exit") +
           btn("Сыграть ещё", "again");
@@ -254,7 +274,17 @@ export function kitchen(
   let stateEnding = 8,
     changed = 0,
     impact = false;
+  let previousTick = performance.now();
   function tick(now: number) {
+    if (previewOverlayActive()) {
+      const delta = now - previousTick;
+      since += delta;
+      if (start) start += delta;
+      previousTick = now;
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    previousTick = now;
     if (now - last > 32) {
       last = now;
       if ((stage === 8 || stage === 9) && elapsed() > 5) {
@@ -272,17 +302,18 @@ export function kitchen(
         bell(165);
         bell(880);
       }
-      paint(
-        canvas,
-        stage === 10 ? stateEnding : stage,
-        n,
-        shape,
-        marks,
-        still ? 0 : now / 1000,
-        stage === 10 ? 8 : elapsed(),
-        oven(),
-        still ? 1 : (now - changed) / 1000,
-      );
+      if (gingerArtReady())
+        paint(
+          canvas,
+          stage === 10 ? stateEnding : stage,
+          n,
+          shape,
+          marks,
+          still ? 0 : now / 1000,
+          stage === 10 ? 8 : elapsed(),
+          oven(),
+          still ? 1 : (now - changed) / 1000,
+        );
     }
     frame = requestAnimationFrame(tick);
   }
@@ -319,6 +350,10 @@ export function kitchen(
   }
   const events = new AbortController(),
     options = { signal: events.signal };
+  view.querySelector("header button")!.addEventListener("click", (event) => {
+    event.stopPropagation();
+    home();
+  }, options);
   box.onchange = (e) => {
     color = (e.target as HTMLInputElement).value;
   };
@@ -353,6 +388,7 @@ export function kitchen(
       update();
     }
   };
+  let resetSkip = 0;
   let drag = "",
     ghost: HTMLElement | undefined,
     origin = [0, 0],
@@ -401,7 +437,8 @@ export function kitchen(
         moved = !!ghost;
       cancel();
       skip = moved;
-      if (moved) setTimeout(() => (skip = false), 350);
+      clearTimeout(resetSkip);
+      if (moved) resetSkip = window.setTimeout(() => (skip = false), 350);
       if (!moved && e.target !== canvas) return;
       if (stroke === e.pointerId) {
         stroke = undefined;
@@ -446,6 +483,9 @@ export function kitchen(
     events.abort();
     cancelAnimationFrame(frame);
     clearInterval(music);
+    clearTimeout(resetSkip);
+    cancel();
+    canvas.getAnimations().forEach((animation) => animation.cancel());
     void ac?.close();
   };
 }

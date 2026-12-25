@@ -465,3 +465,33 @@
 #snowy .recipe article{white-space:pre-line;background:#ffedc5;color:#62302e;text-shadow:none;text-align:left;font:italic 20px/1.35 Georgia,serif;padding:20px;box-shadow:inset 0 0 20px #c47748;animation:appear 1s}
 #snowy .parcel{position:fixed;transform:translate(-50%,-115%);pointer-events:none;background:#96352c;padding:8px;border:2px solid gold}
 @media(max-width:550px){#snowy .workshop button{font-size:14px;padding:7px;margin:4px}#snowy .workshop{padding:6px}}
+
+/* The isolated preview frame is destroyed on every scene change. */
+.debug-overlay {
+  position: fixed; inset: 0; z-index: 200000; display: grid;
+  grid-template-rows: auto minmax(0, 1fr); background: #071329;
+  color: #fff0d3; font: 14px/1.45 system-ui, sans-serif;
+}
+.debug-toolbar {
+  display: flex; align-items: center; gap: 8px; padding: 8px;
+  background: #17314d; min-height: 42px; z-index: 2;
+}
+.debug-name { flex: 1; }
+.neva .debug-overlay button {
+  color: #fff0d3; background: #254567; border: 1px solid #8799b1;
+  border-radius: 6px; padding: 8px 10px; cursor: pointer; font: inherit;
+  min-height: 44px; box-shadow: none; touch-action: pan-y;
+}
+.neva .debug-overlay button:focus-visible { outline: 2px solid #ffc988; }
+.debug-frame, .debug-menu { grid-area: 2 / 1; }
+.debug-frame { border: 0; width: 100%; height: 100%; background: #071329; }
+.debug-menu {
+  z-index: 1; margin: auto; width: min(660px, 96vw);
+  max-height: calc(100% - 16px); overflow: auto; overscroll-behavior: contain; padding: 14px;
+  box-sizing: border-box; background: #10233df5; border: 1px solid #aebfe1;
+  border-radius: 10px; box-shadow: 0 15px 40px #0008;
+}
+.neva .debug-menu h2 { font: 600 15px/1.35 system-ui, sans-serif; margin: 8px 0; }
+.debug-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px; }
+.debug-list button { text-align: left; }
+.debug-menu[hidden] { display: none; }

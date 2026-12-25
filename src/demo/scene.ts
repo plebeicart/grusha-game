@@ -1,16 +1,23 @@
+import { isDebugPreview, previewOverlayActive } from "./debug-session";
 import { ctx } from "../engine/state/engine-context";
 import { G } from "../engine/state/game-state";
 import { Sfx } from "../shared/deps";
 const images = new Map<string, HTMLImageElement | HTMLCanvasElement>();
 export const art = (name: string) => images.get(name)!;
+export const MAIN_CRUISER = "neva-cruiser-ready";
 export async function loadArt() {
   await Promise.all(
     [
       "panorama",
       "gulf",
       "gps",
-      "voyage-crew",
-      "voyage-friends",
+      "neva-cruiser",
+      "neva-cruiser-seats",
+      "neva-cruiser-foreground",
+      "neva-cruiser-pilot",
+      "neva-cruiser-front-passenger",
+      "neva-cruiser-aft-rail",
+      "neva-cruiser-overhead",
       "propeller",
       "kelp0",
       "kelp1",
@@ -19,9 +26,7 @@ export async function loadArt() {
       "pier-map",
       "cabin-map",
       "wave-water",
-      "waves-crew",
       "boat-top1",
-      "voyage-empty",
       "boat1",
       "boat3",
       "grisha",
@@ -57,27 +62,20 @@ export async function loadArt() {
       images.set(n, i);
     }),
   );
-  // Before boarding, only the front row is occupied. Both views share
-  // the same hull, so keep the empty stern and copy the cockpit once.
-  const crew = art("voyage-crew");
-  const parents = document.createElement("canvas");
-  parents.width = crew.width;
-  parents.height = crew.height;
-  const g = parents.getContext("2d")!;
-  g.drawImage(art("voyage-empty"), 0, 0, crew.width, crew.height);
-  const split = Math.round(crew.width * 0.38);
-  g.drawImage(
-    crew,
-    split,
-    0,
-    crew.width - split,
-    crew.height,
-    split,
-    0,
-    crew.width - split,
-    crew.height,
-  );
-  images.set("voyage-parents", parents);
+  // The raster layers supply the cabin and seats. Cache the adults and the
+  // near-side trim once. The rear bench stays clear until boarding.
+  const hull = art("neva-cruiser");
+  const ready = document.createElement("canvas");
+  ready.width = hull.width;
+  ready.height = hull.height;
+  const g = ready.getContext("2d")!;
+  g.imageSmoothingEnabled = false;
+  g.drawImage(hull, 0, 0);
+  g.drawImage(art("neva-cruiser-seats"), 0, 0);
+  g.drawImage(art("neva-cruiser-pilot"), 530, 112, 235, 260);
+  g.drawImage(art("neva-cruiser-front-passenger"), 621, 221, 182, 214);
+  g.drawImage(art("neva-cruiser-foreground"), 0, 0);
+  images.set(MAIN_CRUISER, ready);
 }
 let muted = false;
 export function muteAudio(value: boolean) {
@@ -96,7 +94,7 @@ export function sound(name: string) {
     );
 }
 export function badge(id: number) {
-  if (G.inv.item[id]) return;
+  if (isDebugPreview() || G.inv.item[id]) return;
   G.inv.item[id] = 1;
   G.vars[1] = (G.vars[1] || 0) + 1;
   document.querySelector("#award")!.textContent =
@@ -168,6 +166,10 @@ export async function runScene(
           if (abort.signal.aborted) return resolve();
           const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
           last = now;
+          if (previewOverlayActive()) {
+            requestAnimationFrame(frame);
+            return;
+          }
           if (!document.hidden) t += dt;
           const beat = Math.floor(t * 5);
           if (

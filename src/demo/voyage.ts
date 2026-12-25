@@ -1,6 +1,6 @@
 /* Summer on the Neva · RPGAtlas. GPL-3.0-or-later. */
-import { art, runScene, sound, type Scene } from "./scene.js";
-import { wetBoat, mooredHull } from "./boat-water";
+import { art, MAIN_CRUISER, runScene, sound, type Scene } from "./scene.js";
+import { wetBoat } from "./boat-water";
 import { G } from "../engine/state/game-state.js";
 
 type Paint = CanvasRenderingContext2D;
@@ -178,6 +178,16 @@ function river(g: Paint, t: number, scroll: number) {
       );
     }
   }
+  g.fillStyle = "#fa95412b";
+  g.fillRect(0, 0, 720, waterline);
+  g.fillStyle = "#21375b52";
+  g.fillRect(0, waterline, 720, 360 - waterline);
+  for (let i = 0; i < 138; i++) {
+    const d = ((i * 43) % 139) / 139;
+    const x = 498 + sin(i * 17 + t * 1.6) * (12 + 95 * d);
+    g.fillStyle = sin(i + t * 3) > 0.5 ? "#fff1c597" : "#ffc37250";
+    g.fillRect(round(x), round(149 + d * 207), round(3 + d * 22), 2);
+  }
   for (let i = 0; i < 80; i++) {
     const depth = ((i * 43) % 106) / 106;
     const phase = sin(t * 3.2 + i * 7);
@@ -201,25 +211,58 @@ function river(g: Paint, t: number, scroll: number) {
   }
 }
 
+const woodenSeats = [
+  [0.61, 0.53],
+  [0.43, 0.64],
+  [0.24, 0.73],
+];
+function seatedPassengers(crew: readonly string[]) {
+  return (g: Paint, w: number, h: number) => {
+    crew.forEach((who, i) => {
+      const [x, y] = woodenSeats[i];
+      const sprite = art(who);
+      const fw = sprite.width / 9;
+      const fh = sprite.height / 4;
+      const size = w * 0.27;
+      const top = who === "friend" || who === "guest" ? 0.06 : 0.26;
+      // The side pose starts below the source sheet's top padding.
+      // The gunwale covers the bottom of the seat.
+      g.drawImage(
+        sprite,
+        fw * 8,
+        fh * (2 + top),
+        fw,
+        fh * (1 - top),
+        x * w - size / 2,
+        y * h - size * (1 - top),
+        size,
+        size * (1 - top),
+      );
+    });
+  };
+}
+const tourCrew = seatedPassengers(["guide", "student", "local"]);
+const friendsCrew = seatedPassengers(["friend", "guest"]);
+const rearSeats = [
+  { who: "grisha", x: 0.185, y: 0.62 },
+  { who: "masha", x: 0.246, y: 0.715 },
+];
+const rearPassengerSize = (w: number) => w * 0.17;
+function familyPassengers(g: Paint, w: number, h: number) {
+  for (const seat of rearSeats)
+    person(g, seat.who, seat.x * w, seat.y * h, 2, 8, rearPassengerSize(w));
+}
+
 function launch(
   g: Paint,
-  id: number,
+  name: string,
   x: number,
   y: number,
   scale: number,
   t: number,
-  crew: string[],
   speed = 0,
-  tilt = 0,
+  passengers?: ReturnType<typeof seatedPassengers>,
 ) {
-  const name =
-    id === 0
-      ? crew.length
-        ? "voyage-parents"
-        : "voyage-empty"
-      : id === 1 && crew.length
-        ? "voyage-friends"
-        : "boat" + id;
   const hull = art(name);
   const h = (200 * hull.height) / hull.width;
   g.save();
@@ -227,12 +270,11 @@ function launch(
     round(x),
     round(
       Math.max(y, waterline + h * 0.8 * Math.abs(scale) + 5) +
-        1.5 * sin(3 * t + id),
+        1.5 * sin(3 * t + x * 0.01),
     ),
   );
   g.scale(scale, Math.abs(scale));
-  g.rotate(tilt + 0.006 * sin(t * 2.5 + id));
-  wetBoat(g, name, -100, -h * 0.8, 200, h, t, speed);
+  wetBoat(g, name, -100, -h * 0.8, 200, h, t, speed, passengers);
   g.restore();
 }
 
@@ -317,49 +359,42 @@ export async function fleet() {
       const progress = localTime / 3.4;
       const action = sin(progress * Math.PI);
       if (event === "boat") {
-        launch(
-          g,
-          3,
-          -140 + 1000 * progress,
-          235,
-          1.25,
-          t,
-          ["guide", "student", "local"],
-          1,
-        );
+        launch(g, "boat3", -140 + 1000 * progress, 235, 1.25, t, 1, tourCrew);
       }
       const friends = ease((t - 13.7) / 5.4);
       const parents = ease((t - 12.9) / 5.5);
       launch(
         g,
-        1,
+        "boat1",
         795 - 245 * friends,
         183 + 41 * friends,
         -(0.32 + 0.68 * friends),
         t,
-        ["friend", "guest"],
         1 - friends,
+        friendsCrew,
       );
       launch(
         g,
-        0,
-        -100 + 316 * parents,
+        MAIN_CRUISER,
+        -100 + 430 * parents,
         190 + 52 * parents,
         0.42 + 0.72 * parents,
         t,
-        ["mother", "father"],
         1 - parents,
       );
+      // The tender stays moored while the family boat comes alongside.
+      launch(g, "boat1", 143, 251, -0.92, t);
       granite(g, 0, 273, 720, 87);
       g.fillStyle = ink;
       g.fillRect(0, 251, 720, 4);
       for (let i = 0; i < 720; i += 32) g.fillRect(i, 252, 5, 23);
-      lamp(g, 78, 312);
-      person(g, "tourist", 148, 322, 1, event === "photo" ? 7 : 4, 68);
+      lamp(g, 45, 312);
+      person(g, "sailor", 139, 279, 0, 4, 56);
+      person(g, "tourist", 208, 322, 1, event === "photo" ? 7 : 4, 68);
       if (event === "photo" && localTime >= 1.6 && localTime < 1.85) {
         g.fillStyle = "#fff6be";
-        g.fillRect(98, 287, 60, 6);
-        g.fillRect(125, 263, 6, 53);
+        g.fillRect(158, 287, 60, 6);
+        g.fillRect(185, 263, 6, 53);
       }
       const route = event === "route";
       if (route) {
@@ -404,45 +439,145 @@ export async function fleet() {
   });
 }
 
-// Two edited shots replace walking game sprites across the cockpit. Boarding
-// remains the same story transition; seated characters are one authored unit.
+// Board directly from the pier. Both children use the same scale from the
+// approach to the bench, and their seated positions move in boat-local space.
 export async function board() {
-  await runScene("board", "Морской таможенный контроль", async (s) => {
+  await runScene("board", "Посадка у причала", async (s) => {
     await play(
       s,
-      8.3,
+      13,
       [
-        [0, "Моряк: Дамы вперёд! Маша, я рядом."],
-        [3.3, "Моряк: Теперь наш путешественник через Атлантику!", "pop"],
-        [6.45, "Гриша: Первая экспедиция завершена. Все на борту!", "boat"],
+        [0, "Маша: Вот и причал. Катер уже ждёт."],
+        [1.4, "Моряк: Маша, давай руку. Сначала ты."],
+        [5, "Моряк: Теперь ты, Гриша. Держу!"],
+        [8.8, "Папа: Садитесь сзади, места хватит!"],
+        [11, "Гриша: Все на борту! Отдаём швартовы!", "boat"],
       ],
       (g, t) => {
         river(g, t, 172);
-        const sail = 210 * ease((t - 6.5) / 2.4);
-        launch(g, 1, 612 + sail, 207, 0.78, t, ["friend", "guest"], sail / 210);
-        if (t < 3.3) {
-          granite(g, 0, 230, 235, 130);
-          person(g, "sailor", 65, 295, 2, 7, 72);
-          person(g, "masha", 139, 313, 2, 4, 76);
-          person(g, "grisha", 199, 329, 2, 4, 76);
-          launch(g, 0, 397, 315, 1.54, t, []);
-        } else {
-          granite(g, 0, 280, 114, 80);
-          person(g, "sailor", 58, 324, 2, 7, 76);
-          mooredHull(
-            g,
-            "voyage-crew",
-            135 + sail,
-            320,
-            380,
-            waterline,
-            t,
-            sail / 210,
-          );
+        launch(g, "boat1", 101, 236, -0.83, t);
+        granite(g, -28, 240, 280, 120);
+        const moving = ease((t - 11) / 2);
+        const x = 208 + 202 * moving;
+        const y = 131 + 1.4 * sin(t * 2.4);
+        const width = 450;
+        const hull = art(MAIN_CRUISER);
+        const height = (width * hull.height) / hull.width;
+        const children = rearSeats.map(({ who, x: seatX, y: seatY }) => {
+          const start = who === "masha" ? 0.2 : 4.5;
+          const from = who === "masha" ? 133 : 86;
+          const age = t - start;
+          const approach = ease(age / 1.6);
+          const step = ease((age - 1.6) / 1);
+          const walk = ease((age - 2.6) / 1.15);
+          const onBoard = age >= 1.85;
+          const seated = age >= 3.85;
+          const walking = age > 0 && age < 3.75;
+          const entryX = 0.157 * width;
+          const entryY = 0.51 * height;
+          const px = seated
+            ? x + seatX * width
+            : from +
+              (248 - from) * approach +
+              (x + entryX - 248) * step +
+              (seatX * width - entryX) * walk;
+          const py = seated
+            ? y + seatY * height
+            : 268 +
+              (y + entryY - 268) * step +
+              (seatY * height - entryY) * walk -
+              7 * sin(Math.PI * step);
+          const frame = seated ? 8 : walking ? Math.floor(t * 10) % 4 : 4;
+          return { who, px, py, frame, onBoard };
+        });
+        wetBoat(g, MAIN_CRUISER, x, y, width, height, t, moving, (brush) => {
+          for (const child of children)
+            if (child.onBoard)
+              person(
+                brush,
+                child.who,
+                child.px - x,
+                child.py - y,
+                2,
+                child.frame,
+                rearPassengerSize(width),
+              );
+        });
+        const help = (start: number) =>
+          ease((t - start) / 0.25) - ease((t - start - 1) / 0.4);
+        const reach = help(1.55) + help(5.85);
+        person(g, "sailor", 202, 260, 0, reach > 0.1 ? 7 : 4, 71);
+        if (reach > 0) {
+          g.save();
+          g.strokeStyle = "#b98364";
+          g.lineWidth = 6;
+          g.lineCap = "round";
+          g.beginPath();
+          g.moveTo(216, 233);
+          g.lineTo(216 + 26 * reach, 233 + 7 * reach);
+          g.stroke();
+          g.strokeStyle = "#efba91";
+          g.lineWidth = 4;
+          g.stroke();
+          g.restore();
         }
+        for (const child of children)
+          if (!child.onBoard)
+            person(
+              g,
+              child.who,
+              child.px,
+              child.py,
+              2,
+              child.frame,
+              rearPassengerSize(width),
+            );
       },
     );
   });
+}
+
+// Looking aft from the cockpit. Project both foam ridges from one horizon.
+function sternView(g: Paint, t: number) {
+  const bob = round(2 * sin(t * 3));
+  g.save();
+  g.translate(0, bob - 2);
+  g.scale(1, 1.012);
+  const zoom = 2.26 - 0.26 * ease(t / 2.8);
+  g.save();
+  g.translate(354, waterline);
+  g.scale(zoom, 1 + (zoom - 1) * 0.63);
+  g.translate(-354, -waterline);
+  river(g, t, 374 + 3 * sin(t));
+  g.restore();
+  for (let i = 0; i < 580; i++) {
+    const u = (i * 0.618034 + t * 0.46) % 1;
+    const depth = u * u;
+    const side = i % 2 ? 1 : -1;
+    const spread = sin(i * 53) * 0.21;
+    const x =
+      354 +
+      side * (4 + depth * (171 + spread * 260)) +
+      depth * 12 * sin(t * 2 - u * 4);
+    const y = 149 + depth * 224;
+    g.fillStyle = i % 4 < 2 ? "#f9f5dcba" : "#bccfdab0";
+    g.fillRect(round(x), round(y), round(2 + depth * 14), round(1 + depth * 4));
+  }
+  g.restore();
+  // Frame the aft view with the supplied blue-and-white rail, reflected
+  // for the opposite side and turned inward in the perspective.
+  const rail = art("neva-cruiser-aft-rail");
+  for (const side of [0, 1]) {
+    g.save();
+    if (side) {
+      g.translate(720, 0);
+      g.scale(-1, 1);
+    }
+    g.translate(163, bob * 0.5);
+    g.scale(-1, 1);
+    g.drawImage(rail, 0, 251, 325, 142);
+    g.restore();
+  }
 }
 
 function travelling(
@@ -455,26 +590,27 @@ function travelling(
   river(g, t, distance);
   launch(
     g,
-    1,
+    "boat1",
     590 + sin(t * 0.6) * 18,
     210,
     0.93,
     t,
-    ["friend", "guest"],
     speed * 0.85,
+    friendsCrew,
   );
   g.save();
-  g.translate(231 + 13 * sin(t * 0.55), 315 + 1.5 * sin(t * 2.5));
+  g.translate(279 + 13 * sin(t * 0.55), 315 + 1.5 * sin(t * 2.5));
   g.rotate(tilt + 0.005 * sin(t * 2));
   wetBoat(
     g,
-    "voyage-crew",
+    MAIN_CRUISER,
     -199,
-    -155,
+    -159,
     398,
-    (398 * art("voyage-crew").height) / art("voyage-crew").width,
+    (398 * art(MAIN_CRUISER).height) / art(MAIN_CRUISER).width,
     t,
     speed,
+    familyPassengers,
   );
   g.restore();
 }
@@ -504,6 +640,10 @@ function gulf(g: Paint, t: number, d: number, cruiseDistance = 0) {
       2,
     );
   }
+  g.fillStyle = "#ffae6e32";
+  g.fillRect(0, 0, 720, 142);
+  g.fillStyle = "#2c34445c";
+  g.fillRect(0, 142, 720, 218);
   for (let i = 0; i < 320; i++) {
     const y = 144 + ((i * 83) % 216);
     const offset = (((camera + cruiseDistance) * (y - 120)) / 240) % 760;
@@ -561,7 +701,7 @@ function passage(
     ? 0.46 * Math.cos(phase * 0.66)
     : (approach(u - 0.001) - approach(u + 0.001)) / 1.18;
   for (const friend of [true, false]) {
-    const name = friend ? "voyage-friends" : "voyage-crew";
+    const name = friend ? "boat1" : MAIN_CRUISER;
     const w = friend ? 149 : 224;
     const h = (w * art(name).height) / art(name).width;
     g.save();
@@ -594,7 +734,17 @@ function passage(
       }
       g.globalAlpha = 1;
     }
-    wetBoat(g, name, -w / 2, -0.78 * h, w, h, t, speed);
+    wetBoat(
+      g,
+      name,
+      -w / 2,
+      -0.78 * h,
+      w,
+      h,
+      t,
+      speed,
+      friend ? friendsCrew : familyPassengers,
+    );
     g.restore();
   }
 }
@@ -638,25 +788,27 @@ export function paintDeck(g: Paint, t: number, bayStop?: boolean) {
   g.restore();
   const ships = [
     {
-      name: "voyage-friends",
+      name: "boat1",
+      passengers: friendsCrew,
       x: bay
         ? 446 + (stopped ? 0 : 31 * sin(t * 0.22))
         : 470 + 9 * sin(t * 0.6),
       y: (bay ? 242 : 249) + 1.5 * sin(t * 2),
       w: bay ? 281 : 260,
       seats: [
-        [3, 0.58, 0.25],
-        [4, 0.36, 0.3],
+        [3, woodenSeats[0][0], 0.07],
+        [4, woodenSeats[1][0], 0.18],
       ],
     },
     {
-      name: "voyage-crew",
+      name: MAIN_CRUISER,
+      passengers: familyPassengers,
       x: bay ? 64 : 30 + 8 * sin(t * 0.55),
       y: (bay ? 306 : 325) + 2 * sin(t * 2.5),
       w: bay ? 514 : 485,
       seats: [
-        [1, 0.56, 0.23],
-        [2, 0.46, 0.28],
+        [1, 0.455, 0.255],
+        [2, 0.536, 0.427],
       ],
     },
   ];
@@ -669,7 +821,7 @@ export function paintDeck(g: Paint, t: number, bayStop?: boolean) {
       g.translate(2 * ship.x + ship.w, 0);
       g.scale(-1, 1);
     }
-    wetBoat(g, ship.name, ship.x, ship.y, ship.w, h, t, speed);
+    wetBoat(g, ship.name, ship.x, ship.y, ship.w, h, t, speed, ship.passengers);
     g.restore();
     for (const [id, u, v] of ship.seats)
       deckSeats.push({
@@ -730,15 +882,15 @@ export async function cruise() {
       11,
       [
         [0, "Папа: На Мойке сегодня солнечная дорожка до самой Невы!", "boat"],
-        [2.8, "Тётя Ира: Улыбнитесь! Сейчас вас сниму на фоне моста."],
+        [2.8, "Друг Вити: Улыбнитесь! Сейчас вас сниму на фоне моста."],
         [5.4, "Мама: А где же мы на фотографии?", "gull"],
-        [
-          8.1,
-          "Дядя Лёша: Вон там, за чайкой. Видите четыре макушки?",
-          "splash",
-        ],
+        [8.1, "Витя: Вон там, за чайкой. Видите четыре макушки?", "splash"],
       ],
       (g, t) => {
+        if (t < 2.8) {
+          sternView(g, t);
+          return;
+        }
         travelling(g, t, 70 * t, 1);
         const flight = (t - 3) / 3;
         if (flight >= 0 && flight < 1) {

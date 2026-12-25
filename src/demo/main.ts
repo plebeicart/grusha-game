@@ -1,3 +1,6 @@
+import { loadGingerArt } from "./ginger-art";
+import { installDebugMenu } from "./debug-menu";
+import { isDebugPreview } from "./debug-session";
 import { installCollection } from "./snowy";
 import { ctx } from "../engine/state/engine-context";
 import { autosaveNow } from "../engine/state/save";
@@ -52,14 +55,19 @@ function attachTouchControls(): void {
 }
 
 async function start(): Promise<void> {
-  installCollection();
+  let canOpenDebugMenu = () => false;
+  installDebugMenu(() => canOpenDebugMenu());
+  if (isDebugPreview()) {
+    const { installDebugPreview } = await import("./debug-preview");
+    installDebugPreview();
+  } else canOpenDebugMenu = installCollection();
   const [project, assets, objectives, ambient] = await Promise.all([
     readJson("demo/project.json"),
     readJson("demo/assets.json"),
     readJson("demo/objectives.json"),
     readJson("demo/ambient.json"),
   ]);
-  await loadArt();
+  await Promise.all([loadArt(), loadGingerArt()]);
   Object.assign(window, {
     NevaObjectives: objectives,
     RPGATLAS_PROJECT: project,

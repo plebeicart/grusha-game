@@ -1,3 +1,4 @@
+import { isDebugPreview, previewOverlayActive } from "./debug-session";
 import { G } from "../engine/state/game-state";
 import { browserSaveRepository } from "../platform/browser/save-repository";
 
@@ -36,6 +37,7 @@ export function read(name: string) {
   }
 }
 export function write(name: string, value: string) {
+  if (isDebugPreview() || previewOverlayActive()) return;
   try {
     localStorage.setItem(key + name, value);
     fallback.delete(name);
@@ -57,6 +59,7 @@ export const earned = (s: Story) => read("story:" + s.id) === "1";
 export const collected = () => stories.filter(earned).length;
 
 export function completeStory(id: string) {
+  if (isDebugPreview() || previewOverlayActive()) return 0;
   if (!stories.some((s) => s.id === id) || read("story:" + id) === "1")
     return 0;
   write("story:" + id, "1");
@@ -64,7 +67,13 @@ export function completeStory(id: string) {
 }
 
 export function award(s: Story, quests: Quests = G.quests) {
-  if (!s.levels.length || earned(s)) return 0;
+  if (
+    isDebugPreview() ||
+    previewOverlayActive() ||
+    !s.levels.length ||
+    earned(s)
+  )
+    return 0;
   let completed = 0;
   for (const id of s.levels) {
     if (quests?.[id]?.status !== "completed") continue;

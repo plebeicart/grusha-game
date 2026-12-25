@@ -27,8 +27,8 @@ export function attachDeck() {
   for (const [index, name] of [
     "Папа",
     "Мама",
-    "Дядя Лёша",
-    "Тётя Ира",
+    "Витя",
+    "Друг Вити",
   ].entries()) {
     const button = document.createElement("button");
     button.className = "deck-passenger";

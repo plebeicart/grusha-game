@@ -3,7 +3,7 @@ import { refreshAllPages } from "../engine/scenes/map-runtime";
 import { ctx } from "../engine/state/engine-context";
 import { G } from "../engine/state/game-state";
 import { Plugins } from "../engine/plugin-runtime";
-import { art, sound, muteAudio } from "./scene";
+import { art, MAIN_CRUISER, sound, muteAudio } from "./scene";
 import { paintDeck } from "./voyage";
 export function attachNeva() {
   let beat = 0;
@@ -87,8 +87,12 @@ export function attachNeva() {
         }
       }
       if (ctx.map.id === 2) {
-        mooredHull(g, "voyage-empty", 22, 504, 256, 366, i.t / 60);
-        mooredHull(g, "boat1", 500, 471, 214, 366, i.t / 60);
+        g.save();
+        g.translate(294, 0);
+        g.scale(-1, 1);
+        mooredHull(g, "boat1", 0, 502, 224, 400, i.t / 60);
+        g.restore();
+        mooredHull(g, MAIN_CRUISER, 435, 516, 310, 402, i.t / 60);
       }
       if (ctx.map.id === 3) {
         paintDeck(g, i.t / 60);

@@ -1288,7 +1288,42 @@
       "asset:tilesets/neva.wave-water.illustration": 1139,
       "asset:tilesets/neva.gulf.illustration": 1140,
       "asset:tilesets/neva.voyage-empty.illustration": 1141,
-      "asset:tilesets/neva.waves-crew.illustration": 1142
+      "asset:tilesets/neva.waves-crew.illustration": 1142,
+      "asset:tilesets/gingerbread.part-chimney.illustration": 1143,
+      "asset:tilesets/gingerbread.part-door.illustration": 1144,
+      "asset:tilesets/gingerbread.part-facade.illustration": 1145,
+      "asset:tilesets/gingerbread.part-left-roof.illustration": 1146,
+      "asset:tilesets/gingerbread.part-right-roof.illustration": 1147,
+      "asset:tilesets/gingerbread.part-side-wall.illustration": 1148,
+      "asset:tilesets/gingerbread.sprinkle-red.illustration": 1149,
+      "asset:tilesets/gingerbread.sprinkle-yellow.illustration": 1150,
+      "asset:tilesets/gingerbread.treat-cane.illustration": 1151,
+      "asset:tilesets/gingerbread.treat-chocolate.illustration": 1152,
+      "asset:tilesets/gingerbread.treat-cookie.illustration": 1153,
+      "asset:tilesets/gingerbread.treat-dragee.illustration": 1154,
+      "asset:tilesets/gingerbread.treat-fence.illustration": 1155,
+      "asset:tilesets/gingerbread.treat-gift.illustration": 1156,
+      "asset:tilesets/gingerbread.treat-gumdrop.illustration": 1157,
+      "asset:tilesets/gingerbread.treat-lantern.illustration": 1158,
+      "asset:tilesets/gingerbread.treat-mailbox.illustration": 1159,
+      "asset:tilesets/gingerbread.treat-mint.illustration": 1160,
+      "asset:tilesets/gingerbread.treat-snow.illustration": 1161,
+      "asset:tilesets/gingerbread.treat-snowflake.illustration": 1162,
+      "asset:tilesets/gingerbread.treat-snowman.illustration": 1163,
+      "asset:tilesets/gingerbread.treat-star.illustration": 1164,
+      "asset:tilesets/gingerbread.treat-tile.illustration": 1165,
+      "asset:tilesets/gingerbread.treat-tree.illustration": 1166,
+      "asset:tilesets/gingerbread.treat-wreath.illustration": 1167,
+      "asset:tilesets/gingerbread.window-heart.illustration": 1168,
+      "asset:tilesets/gingerbread.window-round.illustration": 1169,
+      "asset:tilesets/gingerbread.window-square.illustration": 1170,
+      "asset:tilesets/neva.neva-cruiser-aft-rail.illustration": 1171,
+      "asset:tilesets/neva.neva-cruiser-foreground.illustration": 1172,
+      "asset:tilesets/neva.neva-cruiser-front-passenger.illustration": 1173,
+      "asset:tilesets/neva.neva-cruiser-overhead.illustration": 1174,
+      "asset:tilesets/neva.neva-cruiser-pilot.illustration": 1175,
+      "asset:tilesets/neva.neva-cruiser.illustration": 1176,
+      "asset:tilesets/neva.neva-cruiser-seats.illustration": 1177
     },
     "icons": []
   },
@@ -5099,7 +5134,7 @@
           "id": 16,
           "x": 32,
           "y": 16,
-          "name": "Тётя Ира",
+          "name": "Друг Вити",
           "pages": [
             {
               "name": "",
@@ -5116,7 +5151,7 @@
               "commands": [
                 {
                   "t": "text",
-                  "name": "Тётя Ира",
+                  "name": "Друг Вити",
                   "text": "Вон там чайка забрала мой круассан.",
                   "face": "asset:facesets/guest"
                 }
@@ -5128,7 +5163,7 @@
           "id": 17,
           "x": 17,
           "y": 14,
-          "name": "Дядя Лёша",
+          "name": "Витя",
           "pages": [
             {
               "name": "",
@@ -5145,7 +5180,7 @@
               "commands": [
                 {
                   "t": "text",
-                  "name": "Дядя Лёша",
+                  "name": "Витя",
                   "text": "Ветер с залива. Панаму держи!",
                   "face": "asset:facesets/friend"
                 }
@@ -10457,7 +10492,7 @@
                 {
                   "t": "text",
                   "name": "Маша",
-                  "text": "А Лёша с Ирой нас видят?",
+                  "text": "А Витя с другом нас видят?",
                   "face": "asset:facesets/masha-worried"
                 },
                 {
@@ -10550,7 +10585,7 @@
           "id": 3,
           "x": 3,
           "y": 9,
-          "name": "Дядя Лёша",
+          "name": "Витя",
           "pages": [
             {
               "name": "",
@@ -10567,8 +10602,8 @@
               "commands": [
                 {
                   "t": "text",
-                  "name": "Дядя Лёша",
-                  "text": "Наш катер идёт рядом. Обменялись экипажами на минутку!",
+                  "name": "Витя",
+                  "text": "Идём рядом! Помашите нам, мы вас видим!",
                   "face": "asset:facesets/friend"
                 }
               ]
@@ -10579,7 +10614,7 @@
           "id": 4,
           "x": 12,
           "y": 10,
-          "name": "Тётя Ира",
+          "name": "Друг Вити",
           "pages": [
             {
               "name": "",
@@ -10596,7 +10631,7 @@
               "commands": [
                 {
                   "t": "text",
-                  "name": "Тётя Ира",
+                  "name": "Друг Вити",
                   "text": "Фотографирую отражения. Получается перевёрнутый город.",
                   "face": "asset:facesets/guest"
                 }

@@ -55,10 +55,13 @@ export class BrowserSaveRepository implements SaveRepository {
   /** The full stored slot payload ({ ts, mapName, level, data }) or null.
    *  Reads the current key, then the pre-rebrand "driftwood_*" fallback. */
   readSlot(slot: number, id = gameId()): any | null {
+    if ((window as any).RPGATLAS_READ_ONLY_SAVE) return null;
     try {
       const raw =
         this.driver.getItem(saveKey(slot, id)) ||
-        this.driver.getItem(saveKey(slot, id).replace(/^rpgatlas/, "driftwood"));
+        this.driver.getItem(
+          saveKey(slot, id).replace(/^rpgatlas/, "driftwood"),
+        );
       if (!raw) return null;
       return JSON.parse(raw);
     } catch {
@@ -69,6 +72,11 @@ export class BrowserSaveRepository implements SaveRepository {
   /** Write a slot payload. Returns false on quota/unavailable so the caller
    *  shows the storage-full message (the try/catch mirrors saveLoadMenu). */
   writeSlot(slot: number, payload: any): boolean {
+    if (
+      (window as any).RPGATLAS_READ_ONLY_SAVE ||
+      document.documentElement.hasAttribute("data-debug-overlay")
+    )
+      return false;
     try {
       this.driver.setItem(saveKey(slot), JSON.stringify(payload));
       return true;
@@ -89,6 +97,7 @@ export class BrowserSaveRepository implements SaveRepository {
 
   /** Persist options; silently drops on failure (saveOptions()). */
   writeOptions(options: any): void {
+    if ((window as any).RPGATLAS_READ_ONLY_SAVE) return;
     try {
       this.driver.setItem(optionsKey(), JSON.stringify(options));
     } catch {

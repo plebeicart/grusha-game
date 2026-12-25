@@ -1,3 +1,12 @@
+import {
+  assembleGingerPart,
+  drawGingerPart,
+  drawGingerTreat,
+  drawGingerWindow,
+  gingerArtReady,
+} from "./ginger-art";
+import { winterSprite } from "./winter-sprites";
+
 export const pieces = [
   "Фасад",
   "Задняя стенка",
@@ -25,6 +34,11 @@ export const treats = [
   "Забор",
   "Подарок",
   "Фонарь",
+  "Карамельная трость",
+  "Венок",
+  "Почтовый ящик",
+  "Снежинка",
+  "Печенье",
 ];
 export type Mark = [number, number, number, string, boolean?];
 export const targets = [
@@ -55,6 +69,7 @@ export function paint(
     red = "#d84149",
     green = "#217064",
     brown = "#ba592e";
+  c.imageSmoothingEnabled = false;
   function r(x: number, y: number, w: number, h: number, color: string) {
     c.fillStyle = color;
     c.fillRect(Math.round(x), Math.round(y), w, h);
@@ -217,183 +232,97 @@ export function paint(
   const smash = stage === 9,
     broken = smash && elapsed >= 2,
     end = stage === 8 || smash;
-  function actor(x: number, girl: boolean) {
+  // Neva's 9×4 sheets: idle, folded arms / laugh, and happy interaction.
+  const strike = smash && elapsed >= 1.1 && elapsed < 2.18;
+  function actor(
+    name: "masha" | "grisha",
+    x: number,
+    frame: number,
+    row = 0,
+    feet = 121,
+  ) {
+    const sheet = winterSprite(name);
+    if (!sheet) return;
     c.save();
-    c.translate(
-      Math.round(x),
-      Math.round(
-        1.3 * Math.sin(time * 3) +
-          (stage === 4 && !girl && elapsed < 1
-            ? 4 * Math.sin(elapsed * 10)
-            : 0),
-      ),
+    c.imageSmoothingEnabled = false;
+    if (strike && name === "grisha") {
+      // Exclude the hanging arms before drawing the moving pair.
+      c.beginPath();
+      c.rect(Math.round(x) - 32, Math.round(feet) - 64, 64, 34);
+      c.rect(Math.round(x) - 7, Math.round(feet) - 30, 14, 30);
+      c.clip();
+    }
+    c.drawImage(
+      sheet,
+      frame * 96,
+      row * 96,
+      96,
+      96,
+      Math.round(x) - 32,
+      Math.round(feet) - 64,
+      64,
+      64,
     );
-    const hair = girl ? "#582135" : "#50222a",
-      skin = "#ffbd90",
-      coat = girl ? red : green;
-    r(-13, 70, 26, girl ? 42 : 25, hair);
-    r(-10, 65, 21, 6, hair);
-    r(-11, 96, 23, 26, coat);
-    r(-5, 100, 10, 22, girl ? cream : "#155452");
-    r(-10, 76, 21, 19, skin);
-    r(-12, 72, 16, 8, hair);
-    r(4, 73, 7, 4, hair);
-    const look = girl ? 2 : (stage === 7 || end) && elapsed > 1 ? 0 : -2;
-    for (const d of [-1, 1]) {
-      r(d * 5 + look, 83, 2, time % 4 < 0.13 ? 1 : 4, dark);
-      r(d * 7 - 1, 88, 4, 2, "#ff8577");
-      const lift = !girl && smash && elapsed > 1 && elapsed < 2;
-      r(d * 13 - 3, lift ? 78 : 99, 6, 20, coat);
-      dot(d * 13, lift ? 76 : 114, 4, skin);
-    }
-    r(-2, 91, 5, 1, dark);
-    if (
-      !girl &&
-      ((stage === 8 && elapsed < 1) ||
-        (smash && elapsed < 0.7) ||
-        (stage === 1 && n >= 14))
-    )
-      r(-1, 89, 3, 4, dark);
-    else r(-1, 92, 3, 1, dark);
-    r(-12, 95, 24, 5, girl ? green : red);
-    r(4, 99, 5, 10, girl ? green : red);
-    if (girl) {
-      dot(-10, 71, 5, red);
-      dot(-4, 71, 4, red);
-      dot(-7, 71, 2, gold);
-    }
     c.restore();
   }
-  actor(23, true);
-  if (smash && elapsed >= 0.7 && elapsed < 2.35)
-    actor(216 - 85 * Math.min(1, (elapsed - 0.7) * 2), false);
-  else
+  const bob = Math.round(Math.sin(time * 3));
+  actor(
+    "masha",
+    end && elapsed > 2 ? 19 : 23,
+    stage === 6 || stage === 8 ? 7 : stage === 7 || broken ? 5 : 4,
+    0,
+    121 + bob,
+  );
+  if (smash && elapsed >= 0.7 && elapsed < 1.1) {
+    const walk = (elapsed - 0.7) / 0.4;
     actor(
-      end && elapsed > 2
-        ? 52
-        : stage === 7
-          ? 216 - 17 * Math.min(1, elapsed * 2)
-          : 216,
-      false,
+      "grisha",
+      216 - 85 * walk,
+      Math.floor(walk * 8) % 4,
+      1,
+      121 - 56 * walk,
     );
-  function windowAt(x: number, y: number) {
-    if (shape === 0) {
-      dot(x, y, 9, cream);
-      dot(x, y, 7, gold);
-    }
-    if (shape === 1) {
-      r(x - 9, y - 9, 18, 18, cream);
-      r(x - 7, y - 7, 14, 14, gold);
-    }
-    if (shape === 2) {
-      dot(x - 4, y - 3, 5, red);
-      dot(x + 4, y - 3, 5, red);
-      p(red, x - 9, y, x + 9, y, x, y + 10);
-      return;
-    }
-    r(x - 1, y - 7, 2, 15, brown);
-    r(x - 7, y - 1, 15, 2, brown);
+  } else if (strike) {
+    actor("grisha", 131, 4, 0, 65 + Math.max(0, elapsed - 1.78) * 60);
+  } else {
+    const together = end && elapsed > 2;
+    const shy =
+      (stage === 8 && elapsed < 1.5) ||
+      (smash && !broken) ||
+      (stage === 3 && oven > 12);
+    const happy =
+      stage === 6 ||
+      together ||
+      (stage === 4 && n > 0) ||
+      (stage === 5 && marks.length > 0);
+    const nod = stage === 4 && elapsed < 1 ? 4 * Math.sin(elapsed * 10) : 0;
+    const jump = stage === 1 && n >= 14 ? 6 * Math.abs(Math.sin(time * 6)) : 0;
+    actor(
+      "grisha",
+      together ? 53 : stage === 7 ? 216 - 17 * Math.min(1, elapsed * 2) : 216,
+      shy ? 5 : happy ? 7 : 4,
+      0,
+      121 + bob + nod - jump,
+    );
+  }
+  function windowAt(x: number, y: number, size = 18) {
+    drawGingerWindow(c, shape, x, y, size);
   }
   function decor([i, x, y, color]: Mark) {
-    switch (i) {
-      case 0:
-        dot(x, y, 3, color);
-        break;
-      case 1:
-        for (let j = 0; j < 9; j++)
-          r(
-            x - 6 + ((j * 5) % 13),
-            y - 5 + ((j * 7) % 11),
-            2,
-            3,
-            [red, green, gold][j % 3],
-          );
-        break;
-      case 2:
-        p(red, x - 9, y - 5, x + 9, y + 5, x + 9, y - 5, x - 9, y + 5);
-        dot(x, y, 4, cream);
-        dot(x, y, 3, red);
-        break;
-      case 3:
-        dot(x, y, 5, "#88cc57");
-        r(x - 5, y, 11, 5, "#65ac49");
-        r(x - 2, y - 3, 4, 2, cream);
-        break;
-      case 4:
-        r(x - 7, y - 5, 15, 10, dark);
-        r(x - 6, y - 4, 12, 7, "#864036");
-        break;
-      case 5:
-        dot(x, y, 4, color);
-        r(x - 2, y - 2, 2, 2, cream);
-        break;
-      case 6:
-        for (const d of [-1, 1]) {
-          dot(x + d * 5, y, 3, brown);
-          dot(x + d * 3, y + 6, 3, brown);
-        }
-        dot(x, y, 4, brown);
-        dot(x, y - 6, 5, brown);
-        r(x - 2, y - 7, 1, 2, cream);
-        r(x + 2, y - 7, 1, 2, cream);
-        dot(x, y, 1, red);
-        break;
-      case 7:
-        p(
-          gold,
-          x,
-          y - 9,
-          x + 5,
-          y + 7,
-          x - 8,
-          y - 3,
-          x + 8,
-          y - 3,
-          x - 5,
-          y + 7,
-        );
-        break;
-      case 8:
-        windowAt(x, y);
-        break;
-      case 9:
-        for (let j = -10; j <= 10; j++)
-          dot(x + j, y + 3 * Math.sin(j / 2), 1, dark);
-        break;
-      case 10:
-        c.save();
-        c.translate(x, y + 15);
-        c.scale(0.32, 0.32);
-        tree(0, 0);
-        c.restore();
-        break;
-      case 11:
-        dot(x, y + 4, 8, cream);
-        dot(x, y - 7, 6, cream);
-        r(x - 4, y - 15, 9, 4, dark);
-        r(x, y - 7, 6, 2, gold);
-        r(x - 6, y - 2, 13, 2, red);
-        break;
-      case 12:
-        for (let j = -1; j <= 1; j++)
-          dot(x + j * 7, y, 7 - Math.abs(j) * 3, cream);
-        break;
-      case 13:
-        r(x - 10, y, 22, 3, cream);
-        for (let j = -9; j <= 9; j += 9) {
-          r(x + j, y - 8, 4, 16, red);
-          for (let k = -7; k < 8; k += 5) r(x + j, y + k, 4, 2, cream);
-        }
-        break;
-      case 14:
-        r(x - 7, y - 6, 15, 13, red);
-        r(x - 1, y - 6, 3, 13, gold);
-        r(x - 7, y - 3, 15, 2, gold);
-        break;
-      case 15:
-        r(x - 5, y - 7, 11, 14, dark);
-        glow(x, y, gold);
-    }
+    if (i === 0) dot(x, y, 3, color);
+    else if (i === 8) windowAt(x, y);
+    else if (i === 6) {
+      // The original gingerbread person has no counterpart on either sheet.
+      for (const d of [-1, 1]) {
+        dot(x + d * 5, y, 3, brown);
+        dot(x + d * 3, y + 6, 3, brown);
+      }
+      dot(x, y, 4, brown);
+      dot(x, y - 6, 5, brown);
+      r(x - 2, y - 7, 1, 2, cream);
+      r(x + 2, y - 7, 1, 2, cream);
+      dot(x, y, 1, red);
+    } else if (treats[i]) drawGingerTreat(c, i, x, y, color);
   }
   if (stage <= 1) {
     if (n > 0 && n <= 5 && age < 0.5) {
@@ -470,22 +399,11 @@ export function paint(
     for (let i = 0; i < 8; i++) {
       const x = 64 + (i % 4) * 37,
         y = 78 + Math.floor(i / 4) * 42;
-      const color =
-        i < n
-          ? stage === 3 && oven > 6
-            ? brown
-            : "#ffcb80"
-          : stage === 2
-            ? "#ce753c"
-            : "#694454";
-      if (i < 2) {
-        p(color, x - 15, y, x, y - 17, x + 15, y);
-        r(x - 15, y, 30, 14, color);
-        windowAt(x, y);
-      } else {
-        const w = i >= 6 ? 8 : 15;
-        r(x - w, y - 13, w * 2, 27, color);
-      }
+      c.save();
+      c.globalAlpha = i < n ? 1 : i === n ? 0.62 : 0.32;
+      drawGingerPart(c, i, x, y, 29);
+      if (shape !== 0 && (i === 0 || i === 1)) windowAt(x, y - 1, 8);
+      c.restore();
       if (i === n) r(x - 12, y + 16, 24, 2, cream);
     }
     return;
@@ -494,22 +412,10 @@ export function paint(
   if (stage === 4)
     for (let i = n; i < 8; i++) {
       const x = 55 + i * 19;
-      r(x - 7, 140, 14, 13, brown);
-      if (i < 2) p(brown, x - 7, 140, x, 133, x + 7, 140);
-      r(x - 6, 141, 12, 1, cream);
+      drawGingerPart(c, i, x, 146, 16);
       if (i === n) r(x - 7, 154, 14, 2, gold);
     }
 
-  const parts = [
-    [72, 130, 72, 84, 104, 53, 136, 84, 136, 130],
-    [114, 119, 114, 74, 146, 43, 178, 74, 178, 119],
-    [72, 130, 114, 119, 114, 74, 72, 84],
-    [136, 130, 178, 119, 178, 74, 136, 84],
-    [64, 88, 104, 46, 146, 36, 106, 78],
-    [104, 46, 146, 36, 186, 78, 144, 88],
-    [95, 130, 95, 104, 113, 104, 113, 130],
-    [150, 57, 150, 33, 164, 33, 164, 58],
-  ];
   function scatter(i: number, center = targets[i % 8]) {
     c.save();
     if (broken) {
@@ -528,25 +434,9 @@ export function paint(
     if (i > count) continue;
     scatter(i);
     c.globalAlpha = i === count ? 0.42 : 1;
-    p(
-      i === count
-        ? cream
-        : [brown, brown, brown, "#a04929", cream, "#96352c", "#793132", brown][
-            i
-          ],
-      ...parts[i],
-    );
-    c.strokeStyle = cream;
-    c.lineWidth = 2;
-    c.stroke();
-    if (i === 0) windowAt(104, 87);
-    if (i === 3) windowAt(157, 103);
-    if (i === 5)
-      for (let j = 0; j < 4; j++)
-        for (let k = 0; k < 6; k++)
-          dot(111 + j * 9 + k * 7, 51 + j * 10 - k * 1.6, 2, cream);
-    if (i === 6) dot(109, 118, 1, gold);
-    if (i === 7) r(147, 31, 20, 5, cream);
+    assembleGingerPart(c, i);
+    if (shape !== 0 && i === 0) windowAt(104, 92, 22);
+    if (shape !== 0 && i === 3) windowAt(159, 105, 22);
     c.restore();
   }
   if (count < 8) glow(...(targets[count] as [number, number]), gold);
@@ -567,14 +457,27 @@ export function paint(
     decor(m);
     c.restore();
   });
-  if (smash && elapsed > 1.1 && elapsed < 2.18) {
-    const phase = Math.min(1, Math.max(0, (elapsed - 1.78) * 4.5));
-    for (const d of [-1, 1]) {
-      const x = 131 + d * 15,
-        y = 35 + 55 * phase;
-      r(x - 4, Math.min(93, y), 9, Math.abs(93 - y) + 5, green);
-      dot(x, y, 7, "#ffbd90");
-      r(x - 5, y + 1, 11, 2, "#e68961");
+  if (strike && winterSprite("grisha")) {
+    // Rotate the original idle sleeves and hands around the shoulders.
+    const swing = Math.min(1, Math.max(0, (elapsed - 1.78) / 0.22));
+    const lift = Math.min(1, (elapsed - 1.1) / 0.32);
+    for (const side of [-1, 1]) {
+      c.save();
+      c.imageSmoothingEnabled = false;
+      c.translate(131 + side * 10, 36 + Math.max(0, elapsed - 1.78) * 60);
+      c.rotate(-side * lift * (1 - swing) * 2.65);
+      c.drawImage(
+        winterSprite("grisha")!,
+        384 + (side < 0 ? 25 : 58),
+        51,
+        12,
+        22,
+        -4,
+        0,
+        8,
+        15,
+      );
+      c.restore();
     }
   }
   if (broken && elapsed < 3)
@@ -591,7 +494,13 @@ export function paint(
     for (let i = 0; i < 58; i++)
       r((i * 71) % 240, (time * 15 + i * 39) % 160, 1, 1, cream);
 }
-export function cover() {
+export function cover(image: HTMLImageElement) {
+  if (!image.isConnected) return;
+  if (!gingerArtReady() || !winterSprite("grisha") || !winterSprite("masha")) {
+    requestAnimationFrame(() => cover(image));
+    return;
+  }
+
   const canvas = document.createElement("canvas");
   canvas.width = 240;
   canvas.height = 160;
@@ -611,5 +520,5 @@ export function cover() {
     1,
     0,
   );
-  return canvas.toDataURL();
+  image.src = canvas.toDataURL();
 }

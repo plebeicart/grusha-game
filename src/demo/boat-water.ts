@@ -1,7 +1,39 @@
 /** Shared water contact for the side-view craft. Coordinates are local to the hull. */
-import { art } from "./scene";
+import { art, MAIN_CRUISER } from "./scene";
 
 type Paint = CanvasRenderingContext2D;
+type PassengerLayer = (g: Paint, width: number, height: number) => void;
+
+const woodenRail = [
+  [0, 0.72],
+  [0.15, 0.75],
+  [0.29, 0.69],
+  [0.44, 0.64],
+  [0.6, 0.56],
+  [0.76, 0.46],
+  [0.9, 0.33],
+  [1, 0.22],
+];
+const woodenHull = (name: string) => /^boat[13](?:-|$)/.test(name);
+
+/** Repaint the side nearest the camera from the original hull raster. */
+function coverBoatSeats(g: Paint, name: string, w: number, h: number) {
+  if (name === MAIN_CRUISER) {
+    g.drawImage(art("neva-cruiser-foreground"), 0, 0, w, h);
+    return;
+  }
+  g.save();
+  g.beginPath();
+  g.moveTo(0, woodenRail[0][1] * h);
+  for (const [x, y] of woodenRail) g.lineTo(x * w, y * h);
+  g.lineTo(w, h);
+  g.lineTo(0, h);
+  g.closePath();
+  g.clip();
+  g.drawImage(art(name), 0, 0, w, h);
+  g.restore();
+}
+
 export function spray(
   g: Paint,
   x: number,
@@ -40,32 +72,34 @@ export function wetBoat(
   h: number,
   t: number,
   speed: number,
+  passengers?: PassengerLayer,
 ) {
   const img = art(name);
   // The unoccupied wooden hull has transparent padding below its keel.
-  const line =
-    name === "boat1" || name === "boat3"
-      ? [
-          [0, 0.66],
-          [0.1, 0.69],
-          [0.2, 0.81],
-          [0.43, 0.74],
-          [0.65, 0.63],
-          [0.82, 0.52],
-          [0.94, 0.34],
-          [1, 0.22],
-        ]
-      : [
-          [0, 0.76],
-          [0.09, 0.79],
-          [0.23, 0.88],
-          [0.42, 0.86],
-          [0.65, 0.77],
-          [0.83, 0.63],
-          [0.93, 0.44],
-          [1, 0.27],
-        ];
+  const line = woodenHull(name)
+    ? [
+        [0, 0.66],
+        [0.1, 0.69],
+        [0.2, 0.81],
+        [0.43, 0.74],
+        [0.65, 0.63],
+        [0.82, 0.52],
+        [0.94, 0.34],
+        [1, 0.22],
+      ]
+    : [
+        [0, 0.77],
+        [0.09, 0.87],
+        [0.17, 0.925],
+        [0.34, 0.895],
+        [0.52, 0.84],
+        [0.69, 0.75],
+        [0.82, 0.625],
+        [0.93, 0.43],
+        [1, 0.23],
+      ];
   g.save();
+  g.imageSmoothingEnabled = false;
   g.translate(x, y);
   g.translate(w * 0.5, h * 0.78);
   g.rotate(Math.sin(t * 2.2) * (0.003 + speed * 0.004));
@@ -73,23 +107,24 @@ export function wetBoat(
   // Diverging, broken stern trails stay in the boat's local direction.
   if (speed > 0.03) {
     for (let side = -1; side <= 1; side += 2) {
-      for (let i = 0; i < 24; i++) {
-        const u = (i / 24 + t * 0.15) % 1;
-        const px = -w * u * (0.25 + speed * 0.65);
-        const py = h * line[1][1] + side * h * (0.015 + u * 0.16);
-        g.globalAlpha = (1 - u) * speed * 0.55;
+      for (let i = 0; i < 60; i++) {
+        const u = (i / 60 + t * (0.25 + speed * 0.48)) % 1;
+        const px = w * 0.055 - w * u * (0.25 + speed * 0.65);
+        const py =
+          h * line[1][1] +
+          side * h * (0.015 + u * (0.23 + 0.06 * Math.sin(i * 15)));
+        g.globalAlpha = (1 - u) * speed * 0.84;
         g.fillStyle = i % 3 ? "#b5d1c8" : "#e4e9d8";
         g.fillRect(
           Math.round(px),
           Math.round(py + Math.sin(i + t * 3) * 2),
           Math.max(2, w * (0.012 + u * 0.025)),
-          Math.max(1, h * 0.009),
+          Math.max(1, h * (0.012 + u * 0.022)),
         );
       }
     }
   }
-  g.globalAlpha = 1;
-  g.globalAlpha = 0.23;
+  g.globalAlpha = 0.33;
   g.fillStyle = "#203b41";
   g.beginPath();
   g.ellipse(w * 0.48, h * 0.75, w * 0.48, h * 0.13, -0.13, 0, Math.PI * 2);
@@ -128,12 +163,16 @@ export function wetBoat(
   if (speed > 0.03) spray(g, w * 0.06, h * line[1][1], t, speed, w);
   g.save();
   g.beginPath();
-  g.moveTo(0, 0);
-  g.lineTo(w, 0);
+  g.moveTo(0, -h);
+  g.lineTo(w, -h);
   for (const [px, py] of [...line].reverse()) g.lineTo(px * w, py * h);
   g.closePath();
   g.clip();
   g.drawImage(img, 0, 0, w, h);
+  if (passengers) {
+    passengers(g, w, h);
+    coverBoatSeats(g, name, w, h);
+  }
   g.restore();
   // Broken foam highlights follow the contact curve, never a rectangular strip.
   for (let i = 0; i < line.length - 1; i++) {
@@ -170,7 +209,7 @@ export function mooredHull(
 ) {
   const sprite = art(name);
   const h = (width * sprite.height) / sprite.width;
-  const anchor = name === "boat1" || name === "boat3" ? 0.69 : 0.79;
+  const anchor = woodenHull(name) ? 0.69 : 0.87;
   const top = Math.max(
     horizon + 4,
     stern - anchor * h + 1.4 * Math.sin(t * 2.4 + x * 0.03),
