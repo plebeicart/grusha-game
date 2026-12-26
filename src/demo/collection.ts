@@ -50,13 +50,46 @@ export function write(name: string, value: string) {
 type Quests = Record<number, { status: string }>;
 // The catalogue contains main stories only. Chapter flags track progress,
 // including flags written by the previous version of the menu.
-export const total = stories.length;
 export const progress = (s: Story) =>
   s.id === ginger
     ? Number(earned(s))
     : s.levels.filter((id) => read(s.id + ":" + id) === "1").length;
 export const earned = (s: Story) => read("story:" + s.id) === "1";
-export const collected = () => stories.filter(earned).length;
+
+export const winterGames = [
+  {
+    id: ginger,
+    name: "Пряничный домик",
+    description: "Испеки, собери и укрась домик.",
+    icon: "⌂",
+  },
+  {
+    id: "pairs",
+    name: "Ёлочные пары",
+    description: "Найди четыре пары украшений.",
+    icon: "✦",
+  },
+  {
+    id: "lights",
+    name: "Огни гирлянды",
+    description: "Зажги все девять лампочек.",
+    icon: "☼",
+  },
+] as const;
+export type WinterGame = (typeof winterGames)[number]["id"];
+const winterKey = (id: WinterGame) =>
+  id === ginger ? "story:" + ginger : "winter:" + id;
+export const winterEarned = (id: WinterGame) => read(winterKey(id)) === "1";
+export const winterTotal = winterGames.length;
+export const winterCount = () =>
+  winterGames.filter(({ id }) => winterEarned(id)).length;
+
+export function completeWinterGame(id: WinterGame) {
+  if (isDebugPreview() || previewOverlayActive() || winterEarned(id))
+    return false;
+  write(winterKey(id), "1");
+  return true;
+}
 
 export function completeStory(id: string) {
   if (isDebugPreview() || previewOverlayActive()) return 0;

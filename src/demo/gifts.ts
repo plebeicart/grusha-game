@@ -44,23 +44,28 @@ const gifts = [
   },
 ];
 
+export function giftProgress() {
+  const keys = gifts.filter(({ key }) => read(key) === "1").map(({ key }) => key);
+  return { keys, found: keys.length, total: gifts.length };
+}
+
 export function giftRoom(view: HTMLElement) {
   view.innerHTML = `<section class="hunt"><header>Поиск подарков <output aria-live="polite"></output></header>
-  <div class="giftRoom"></div><div class="wish" role="status" hidden><h2>С Новым годом!</h2><p>Спасибо за эти пять воспоминаний. Пусть в новом году у нас будет ещё больше прогулок, встреч и вечеров вдвоём.</p></div>
+  <div class="giftRoom"></div><div class="wish" role="status" hidden><h2>Все пять подарков найдены</h2><p>Снежинка получена</p></div>
   <button data-id="home">В меню</button></section>
   <dialog class="memory" aria-label="Воспоминание"><form method="dialog"><h2></h2><img alt=""><p></p><button>Закрыть</button></form></dialog>`;
   const room = view.querySelector<HTMLElement>(".giftRoom")!;
   const card = view.querySelector("dialog")!;
   const wish = view.querySelector<HTMLElement>(".wish")!;
   // Earlier saves only recorded which gifts had been found.
-  const keys = gifts.filter((g) => read(g.key) === "1").map((g) => g.key);
+  const { keys } = giftProgress();
   const saved = (read("gift:order") ?? "").split(",");
   const order = [
     ...new Set([...saved.filter((key) => keys.includes(key)), ...keys]),
   ];
   const found = (key: string) => order.includes(key);
   function update() {
-    const n = order.length;
+    const n = giftProgress().found;
     view.querySelector("output")!.textContent = n + "/" + gifts.length;
     wish.hidden = card.open || n !== gifts.length;
   }

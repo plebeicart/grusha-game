@@ -95,13 +95,11 @@ export function paintHouse(
       c.translate(-x, -y);
     }
   }
-  for (const i of [1, 2, 3, 0, 4, 5, 6, 7]) {
+  for (const i of [1, 2, 3, 0, 5, 4, 6, 7]) {
     if (i > count) continue;
     scatter(i);
     c.globalAlpha = i === count ? 0.42 : 1;
-    assembleGingerPart(c, i);
-    if (shape !== 0 && i === 0) windowAt(104, 92, 22);
-    if (shape !== 0 && i === 3) windowAt(159, 105, 22);
+    assembleGingerPart(c, i, shape);
     c.restore();
   }
   if (count < 8) highlight?.(...(targets[count] as [number, number]));

@@ -1,6 +1,6 @@
 # Snowy Love · карта проекта
 
-Срез рабочего дерева на 25.12.2026, включая локальные изменения. Пути от `/home/sasha/grusha-game`. Номера строк относятся к этому срезу. Для поиска после правок надёжнее использовать имена функций и ID.
+Срез рабочего дерева на 26.12.2026, включая локальные изменения. Пути от `/home/sasha/grusha-game`. Номера строк относятся к этому срезу. Для поиска после правок надёжнее использовать имена функций и ID.
 
 **Быстрый маршрут по катерам** — постановка в `src/demo/voyage.ts` (`fleet` → `board` → `cruise` → `stop` → `resume`), игровой причал в `src/demo/world.ts`, кликабельные пассажиры в `src/demo/deck.ts`. Порядок запуска задаёт `demo/project.json`. Между этими функциями игрок перемещается по картам, разговаривает и проходит мини-игры.
 
@@ -10,7 +10,7 @@
 |---|---|
 | `demo.html`, `css/play.css`, `css/demo.css`, `css/snowy.css` | Игровая страница, базовый интерфейс, HUD и сцены Невы, меню коллекции и кухня |
 | `index.html`, `src/editor/`, `play.html` | Редактор в корне сайта и отдельная страница проигрывателя RPGAtlas |
-| `src/demo/`, `demo/` | Адаптеры двух историй, данные Невы, изображения и шрифт |
+| `src/demo/`, `demo/` | Адаптеры игр меню, данные Невы, изображения и шрифт |
 | `js/`, `js/runtime/`, `src/shared/deps.ts` | Классические JS-фабрики и мост через `window.RPGAtlasDeps`. Порядок скриптов задан в `demo.html:26–37` |
 | `src/engine/`, `src/shared/`, `src/renderer/`, `src/platform/` | Исполнение сцен и команд, модели симуляции, рендер, браузерное хранилище |
 | `assets/`, `img/`, `server/`, `src-tauri/`, `bin/` | Общие ресурсы RPGAtlas, серверная и настольная части. Сюжетные изображения собраны отдельно в `demo/art/` |
@@ -27,17 +27,21 @@
 
 ## Меню и идентификаторы
 
-`src/demo/collection.ts:12 stories` содержит две записи. В `src/demo/snowy.ts:31 installCollection()` устанавливаются `RPGATLAS_GAME_ID` первой истории и `RPGATLAS_TITLE` для `src/engine/scenes/title.ts`. Внутренние экраны `show()` имеют следующие ID.
+В `src/demo/snowy.ts → installCollection()` задаются `RPGATLAS_GAME_ID` Невы и `RPGATLAS_TITLE` для `src/engine/scenes/title.ts`. После общего входа главное меню показывает четыре карточки.
 
-| ID | Обработчик в snowy.ts |
+| ID экрана | Обработчик |
 |---|---|
-| `passcode` | `lock()`, `digits()`, `enter()` — вход |
-| `home` | `home()` — главное меню и продолжение через `mostRecent()` |
-| `stories` | `shelf()` → `select()` — кнопки play0/load0 и play1/load1 |
+| `passcode` | `lock()`, `digits()`, `enter()` — общий вход |
+| `home` | `home()` — четыре карточки, индивидуальные кнопки продолжения и последнее сохранение через `mostRecent()` |
 | `settings` | `settings()`, `fullscreen()` — звук, анимация, полный экран |
-| `loading` | `play()` ожидает готовности движка. Для `neva-grisha-masha-v1` (demo.html) разрешает Promise номером слота или null |
-| `kitchen` | `bake()` запускает `gingerbread-house-v1` внутри меню. Значение entry — `demo.html#kitchen`. Фактический переход выполняет `select()` без смены страницы |
-| `secretPage` | `bake(false, true)` после получения обеих снежинок |
+| `loading` | `play()` ожидает движок и разрешает Promise номером слота или null |
+| `kitchen` | `bake()` запускает `gingerbread-house-v1` внутри меню |
+| `secretPage` | `openGifts() → giftRoom()` — самостоятельная комната с пятью воспоминаниями |
+| `postcard` | `openPostcard()` — Поляна первого снега, доступная по кнопке после 3/3 |
+
+В `collection.ts` сохранены каталожные записи Невы и кухни. Две ячейки читают `snowy-love-v1:story:neva-grisha-masha-v1` и `snowy-love-v1:story:gingerbread-house-v1`. Для Невы учитывается весь набор целей 1, 3, 4, 5, 6 из одного прохождения или слота. Для кухни засчитывается любая концовка. Третья ячейка вычисляется из пяти прежних ключей `snowy-love-v1:gift:1.jpg…gift:5.jpg`. `gift:order` задаёт номера фото по порядку находок. Повторный просмотр подарка не прибавляет прогресс.
+
+`gifts.ts` хранит координаты, подписи и ссылки на фотографии. `vite.pages.config.mjs` добавляет пять JPG в локальную сборку Pages. `postcard.ts` рисует пиксельную поляну на Canvas, ведёт снежинки и световые следы по спирали, собирает частицы в конверт и раскрывает письмо с прокручиваемым текстом в DOM. Этапы отменяются при выходе, а сокращённое движение сразу показывает открытку.
 
 ### Отладочные переходы
 
@@ -132,7 +136,7 @@
 
 ## Gingerbread House
 
-`src/demo/kitchen.ts → kitchen(view, resume, gift, home, debugStage?)` создаёт локальное состояние. `names` задаёт заголовки, `render()` выбирает UI по stage, `action()` обрабатывает кнопки. `go()` меняет этап, сбрасывает n и таймер духовки, сохраняет состояние и обновляет экран. `tick()` ведёт время и выбирает отрисовку в `hearth.ts` или `ginger-finale.ts`. При смене страницы `snowy.ts → show()` вызывает очистку кухни.
+`src/demo/kitchen.ts → kitchen(view, resume, gift, home, debugStage?)` создаёт локальное состояние. `names` задаёт заголовки, `render()` выбирает UI по stage, `action()` обрабатывает кнопки. `go()` меняет этап, сбрасывает n и таймер духовки, сохраняет состояние и обновляет экран. `tick()` ведёт время и выбирает отрисовку в `hearth.ts` или `ginger-finale.ts`. При смене страницы `snowy.ts → show()` вызывает очистку текущей сцены меню. Для собранного домика `ginger-art.ts` готовит основы под сменные окна из исходной текстуры и рисует окно вместе со стеной в её перспективе.
 
 | stage | Строка case в src/demo/kitchen.ts | Экран и переход |
 |---|---:|---|
@@ -147,7 +151,7 @@
 | 8 | 240 | Домик спасён → 10 через пять секунд |
 | 9 | 247 | Пряничный салют — разрушение → 10 через пять секунд |
 | 10 | 250 | Итог по stateEnding, снежинка, выход или повтор с 0 |
-| 11 | 265 | Отдельный вход gift из secretPage → Открыть подарок |
+| 11 | 265 | Отладочный этап подарка → Открыть подарок |
 | 12 | 268 | Письмо из `src/demo/letter.ts`, подстановка через textContent |
 
 **Сборка.** `hearth.ts` хранит восемь `pieces`, а `ginger-house.ts` — `targets`. `kitchen.ts → coords()` переводит указатель в сетку 240×160, радиус установки 32. `ginger-art.ts → loadGingerArt()` декодирует прозрачные спрайты из `demo/art/gingerbread/`. `drawGingerPart()` рисует выкройку, противень и остаток деталей. `assembleGingerPart()` ставит стены и крышу под нужным углом, `paintHouse()` добавляет выбранные окна и разводит те же растровые детали в салюте.
@@ -162,13 +166,14 @@
 |---|---|
 | `rpgatlas_neva-grisha-masha-v1_save_<slot>` | 0 — автослот, 1–3 — ручные. Данные прохождения и метка ts |
 | `rpgatlas_neva-grisha-masha-v1_options` | Настройки движка, включая звук. См. `src/engine/state/player-options.ts` |
-| `snowy-love-v1:neva-grisha-masha-v1:<Q>` | Отметка зачётной цели для процентов |
+| `snowy-love-v1:neva-grisha-masha-v1:<Q>` | Отметка зачётной цели Невы |
 | `snowy-love-v1:story:<id>` | Награда за целую историю |
 | `snowy-love-v1:gingerbread-house-v1:run` | JSON с stage, n, shape (круг, квадрат, сердце), marks, start (Date.now при запуске духовки) |
 | `snowy-love-v1:gingerbread-house-v1:time` | Время последней записи, на этапе 10 равно 0. Продолжаются только этапы 0–9. Подарок не пишет run |
-| `snowy-love-v1:motion`, `snowy-love-v1:full`, `snowy-love-v1:opened:stories:2` | Анимации, полный экран, факт показа анимации открытия подарка |
+| `snowy-love-v1:motion`, `snowy-love-v1:full` | Анимации и полный экран |
+| `snowy-love-v1:gift:1.jpg…gift:5.jpg`, `snowy-love-v1:gift:order` | Найденные подарки и порядок воспоминаний |
 
-`src/platform/browser/save-repository.ts` содержит `BrowserSaveRepository`, `saveKey()`, `optionsKey()`. В `src/engine/state/save.ts` находятся `slotInfo()`, `loadSlots()`, `autosaveNow()`, `saveLoadMenu()`, `applySave()`. В main.ts `Neva.save()` вызывает autosaveNow. В `src/demo/collection.ts` функции `read()` и `write()` обслуживают ключи коллекции, `latest()` и `mostRecent()` выбирают продолжение по времени. `award()` требует все зачётные цели Невы в одном прохождении. `completeStory()` фиксирует награду, `collected()` определяет доступность подарка.
+`src/platform/browser/save-repository.ts` содержит `BrowserSaveRepository`, `saveKey()`, `optionsKey()`. В `src/engine/state/save.ts` находятся `slotInfo()`, `loadSlots()`, `autosaveNow()`, `saveLoadMenu()`, `applySave()`. В main.ts `Neva.save()` вызывает autosaveNow. В `src/demo/collection.ts` функции `read()` и `write()` обслуживают ключи коллекции, `latest()` и `mostRecent()` выбирают продолжение по времени. `award()` требует все зачётные цели Невы в одном прохождении. `completeStory()` фиксирует награду Невы и кухни, `giftProgress()` читает пять отметок комнаты, а `rewards()` собирает три ячейки финала.
 
 - `G.quests[id].status` определяет доступные страницы. `G.selfSw` хранит локальный A для событий 1–4 первой карты.
 - `src/demo/world.ts:20–30` при активной Q1 увеличивает `G.vars[5]`. Переключатели `G.switches[1..3]` срабатывают по шагам G.steps или тикам прогулки, что наступит раньше. S1 — 3/300, S2 — 8/650, S3 — 14/1000. Затем вызывается refreshAllPages().

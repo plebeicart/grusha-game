@@ -31,6 +31,9 @@ const treatArt: Record<number, readonly [string, number]> = {
 const windows = ["window-round", "window-square", "window-heart"];
 const sprinkles = ["sprinkle-red", "treat-dragee", "sprinkle-yellow"];
 const images = new Map<string, HTMLImageElement>();
+let roof: HTMLCanvasElement;
+let facadeWithoutWindow: HTMLCanvasElement;
+let sideWithoutWindow: HTMLCanvasElement;
 let loaded = false;
 
 export async function loadGingerArt() {
@@ -47,6 +50,23 @@ export async function loadGingerArt() {
       await image.decode();
       images.set(name, image);
     }),
+  );
+  roof = prepareRoof(images.get("part-right-roof")!);
+  facadeWithoutWindow = coverRoundWindow(
+    images.get("part-facade")!,
+    117,
+    115,
+    32,
+    75,
+    110,
+  );
+  sideWithoutWindow = coverRoundWindow(
+    images.get("part-side-wall")!,
+    117,
+    121,
+    55,
+    53,
+    123,
   );
   loaded = true;
 }
@@ -112,25 +132,84 @@ export function drawGingerTreat(
   }
 }
 
-// Back and side walls share the corresponding cutters. The near side
-// is sheared into the same perspective as the roof and the front panel.
+// Copy cookie crumb from the same cutout into the round opening before
+// placing a different window. The cutter artwork keeps its original window.
+function coverRoundWindow(
+  sprite: HTMLImageElement,
+  cx: number,
+  cy: number,
+  radius: number,
+  sampleX: number,
+  sampleY: number,
+) {
+  const panel = document.createElement("canvas");
+  panel.width = sprite.width;
+  panel.height = sprite.height;
+  const c = panel.getContext("2d")!;
+  c.drawImage(sprite, 0, 0);
+  const crumb = document.createElement("canvas");
+  crumb.width = crumb.height = 8;
+  crumb.getContext("2d")!.drawImage(sprite, sampleX, sampleY, 8, 8, 0, 0, 8, 8);
+  c.beginPath();
+  c.arc(cx, cy, radius, 0, Math.PI * 2);
+  c.fillStyle = c.createPattern(crumb, "repeat")!;
+  c.fill();
+  return panel;
+}
+
+// The roof shares the walls' depth vector, about 44 px right and 9 px up.
+// Reshape the cutout once so its ridge and eave have the same depth.
+function prepareRoof(sprite: HTMLImageElement) {
+  const tile = document.createElement("canvas");
+  tile.width = 80;
+  tile.height = 46;
+  const c = tile.getContext("2d")!;
+  c.imageSmoothingEnabled = false;
+  for (let y = 0; y < tile.height; y++) {
+    const t = y / (tile.height - 1);
+    const sourceY = Math.round(t * (sprite.height - 1));
+    const sourceWidth = Math.min(sprite.width, 163 + 81 * t);
+    c.drawImage(
+      sprite,
+      0,
+      sourceY,
+      sourceWidth,
+      1,
+      Math.round(34 * t),
+      y,
+      46,
+      1,
+    );
+  }
+  return tile;
+}
+
 const placements = [
   [69, 52, 70, 81],
-  [111, 42, 67, 81],
+  [109, 44, 70, 81],
   [69, 89, 46, 44],
-  [137, 89, 44, 44],
-  [59, 43, 48, 47],
-  [103, 42, 84, 49],
-  [91, 103, 26, 30],
-  [148, 27, 24, 28],
+  [132, 84, 46, 49],
+  [64, 49, 45, 45],
+  [102, 52, 80, 46],
+  [90, 102, 28, 31],
+  [145, 30, 24, 28],
 ];
 
-export function assembleGingerPart(g: CanvasRenderingContext2D, id: number) {
+export function assembleGingerPart(
+  g: CanvasRenderingContext2D,
+  id: number,
+  shape: number,
+) {
   g.save();
   const [x, y, w, h] = placements[id];
   g.translate(x, y);
-  if (id === 2 || id === 3) g.transform(1, -0.22, 0, 1, 0, 0);
-  g.drawImage(images.get(partNames[id])!, 0, 0, w, h);
+  if (id === 2 || id === 3 || id === 5) g.transform(1, -0.2, 0, 1, 0, 0);
+  let panel: CanvasImageSource = id === 5 ? roof : images.get(partNames[id])!;
+  if (shape !== 0 && id === 0) panel = facadeWithoutWindow;
+  if (shape !== 0 && id === 3) panel = sideWithoutWindow;
+  g.drawImage(panel, 0, 0, w, h);
+  if (shape !== 0 && id === 0) drawGingerWindow(g, shape, 35, 39, 20);
+  if (shape !== 0 && id === 3) drawGingerWindow(g, shape, 23, 25, 21);
   g.restore();
 }
 

@@ -33,6 +33,10 @@ function gamePage() {
         "demo/art/secret.webp",
         "demo/art/voyage-empty.png",
         "demo/art/neva-sunset.webp",
+        ...Array.from(
+          { length: 5 },
+          (_, i) => `demo/art/memories/gift${i + 1}.jpg`,
+        ),
       ]);
       for (const [, url] of source.matchAll(/(?:src|href)="([^"]+)"/g)) {
         if (url !== "/src/demo/main.ts") files.add(url);
@@ -63,7 +67,7 @@ function gamePage() {
       }
       for (const fileName of files) {
         if (
-          !/^(?:LICENSE|(?:demo|js|css|img)\/[\w./-]+\.(?:png|webp|svg|ttf|txt|css|js|json|mp3|wav|ogg|mp4|webm))$/.test(
+          !/^(?:LICENSE|(?:demo|js|css|img)\/[\w./-]+\.(?:png|jpg|webp|svg|ttf|txt|css|js|json|mp3|wav|ogg|mp4|webm))$/.test(
             fileName,
           ) ||
           fileName.includes("..")

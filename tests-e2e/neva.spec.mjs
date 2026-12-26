@@ -10,7 +10,6 @@ test("Neva phone, map choice, walking and autosave", async ({ page }) => {
   await page.goto("/demo.html");
   await page.keyboard.type("05062026");
   await page.getByText("Начать игру", {exact:true}).click();
-  await page.locator('[data-id="play0"]').click();
   await page
     .locator('[data-scene="phone"]')
     .getByRole("button", { name: "На следующий день" })
@@ -194,8 +193,8 @@ test("Neva phone, map choice, walking and autosave", async ({ page }) => {
     await page.waitForTimeout(500);
   }
   await page.waitForTimeout(1000);
-  const secret = page.locator('#snowy [data-id="secret"]');
-  await expect(secret).toContainText("1 / 2");
+  const finalCard = page.locator("#snowy .final-card");
+  await expect(finalCard).toContainText("1 / 3");
   const quests = await page.evaluate(() => JSON.parse(
     localStorage.getItem("rpgatlas_neva-grisha-masha-v1_save_0"),
   ).data.quests);
@@ -204,7 +203,7 @@ test("Neva phone, map choice, walking and autosave", async ({ page }) => {
   await page.reload({ waitUntil: "domcontentloaded", timeout: 15000 });
   await expect(page.locator(".passcode")).toBeVisible();
   await page.keyboard.type("05062026");
-  await expect(secret).toContainText("1 / 2");
+  await expect(finalCard).toContainText("1 / 3");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(500);
   await page.screenshot({ path: "test-results/neva-mobile.png" });
