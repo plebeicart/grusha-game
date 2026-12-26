@@ -488,6 +488,94 @@ export async function fleet() {
 
 // Board directly from the pier. Both children use the same scale from the
 // approach to the bench, and their seated positions move in boat-local space.
+function paintPier(g: Paint, t: number, landing = false) {
+  river(g, t, landing ? 510 : 172);
+  launch(g, "boat1", 101, 236, -0.83, t);
+  granite(g, -28, 240, 280, 120);
+  const moving = ease((t - 11) / 2);
+  const x = 208 + 202 * moving;
+  const y = 131 + 1.4 * sin(t * 2.4);
+  const width = 450;
+  const hull = art(MAIN_CRUISER);
+  const height = (width * hull.height) / hull.width;
+  const children = rearSeats.map((seat) => {
+    const { who, x: seatX, y: seatY } = seat;
+    const start = who === "masha" ? 0.2 : 4.5;
+    const from = who === "masha" ? 133 : 86;
+    const age = t - start;
+    const approach = ease(age / 1.6);
+    const step = ease((age - 1.6) / 1);
+    const walk = ease((age - 2.6) / 1.15);
+    const onBoard = age >= 1.85;
+    const seated = age >= 3.85;
+    const walking = age > 0 && age < 3.75;
+    const entryX = 0.157 * width;
+    const entryY = 0.51 * height;
+    const px = seated
+      ? x + seatX * width
+      : from +
+        (248 - from) * approach +
+        (x + entryX - 248) * step +
+        (seatX * width - entryX) * walk;
+    const py = seated
+      ? y + seatY * height
+      : 268 +
+        (y + entryY - 268) * step +
+        (seatY * height - entryY) * walk -
+        7 * sin(Math.PI * step);
+    const frame = walking ? Math.floor(t * 10) % 4 : 4;
+    return { seat, who, px, py, frame, seated, onBoard };
+  });
+  wetBoat(g, MAIN_CRUISER, x, y, width, height, t, moving, (brush) => {
+    for (const child of children) {
+      if (child.seated) rearPassenger(brush, child.seat, width, height);
+      else if (child.onBoard)
+        person(
+          brush,
+          child.who,
+          child.px - x,
+          child.py - y,
+          landing ? 1 : 2,
+          child.frame,
+          rearPassengerSize(width),
+        );
+    }
+  });
+  const help = (start: number) =>
+    ease((t - start) / 0.25) - ease((t - start - 1) / 0.4);
+  const reach = help(1.22) + help(5.52);
+  // The right-facing sailor's boots are below the 96px row boundary.
+  // Keep the forearm anchored to this frame's wrist throughout the step.
+  const sailor = art("sailor");
+  g.drawImage(sailor, 408, 216, 48, 68, 186, 193, 42, 60);
+  g.drawImage(sailor, 408, 293, 48, 15, 186, 252, 42, 13);
+  if (reach > 0) {
+    g.save();
+    g.strokeStyle = "#b98364";
+    g.lineWidth = 6;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(215, 241);
+    g.lineTo(215 + 17 * reach, 241 - 6 * reach);
+    g.stroke();
+    g.strokeStyle = "#efba91";
+    g.lineWidth = 4;
+    g.stroke();
+    g.restore();
+  }
+  for (const child of children)
+    if (!child.onBoard)
+      person(
+        g,
+        child.who,
+        child.px,
+        child.py,
+        landing ? 1 : 2,
+        child.frame,
+        rearPassengerSize(width),
+      );
+}
+
 export async function board() {
   await runScene("board", "Посадка у причала", async (s) => {
     await play(
@@ -500,93 +588,7 @@ export async function board() {
         [8.8, "Папа: Садитесь сзади, места хватит!"],
         [11, "Гриша: Все на борту! Отдаём швартовы!", "boat"],
       ],
-      (g, t) => {
-        river(g, t, 172);
-        launch(g, "boat1", 101, 236, -0.83, t);
-        granite(g, -28, 240, 280, 120);
-        const moving = ease((t - 11) / 2);
-        const x = 208 + 202 * moving;
-        const y = 131 + 1.4 * sin(t * 2.4);
-        const width = 450;
-        const hull = art(MAIN_CRUISER);
-        const height = (width * hull.height) / hull.width;
-        const children = rearSeats.map((seat) => {
-          const { who, x: seatX, y: seatY } = seat;
-          const start = who === "masha" ? 0.2 : 4.5;
-          const from = who === "masha" ? 133 : 86;
-          const age = t - start;
-          const approach = ease(age / 1.6);
-          const step = ease((age - 1.6) / 1);
-          const walk = ease((age - 2.6) / 1.15);
-          const onBoard = age >= 1.85;
-          const seated = age >= 3.85;
-          const walking = age > 0 && age < 3.75;
-          const entryX = 0.157 * width;
-          const entryY = 0.51 * height;
-          const px = seated
-            ? x + seatX * width
-            : from +
-              (248 - from) * approach +
-              (x + entryX - 248) * step +
-              (seatX * width - entryX) * walk;
-          const py = seated
-            ? y + seatY * height
-            : 268 +
-              (y + entryY - 268) * step +
-              (seatY * height - entryY) * walk -
-              7 * sin(Math.PI * step);
-          const frame = walking ? Math.floor(t * 10) % 4 : 4;
-          return { seat, who, px, py, frame, seated, onBoard };
-        });
-        wetBoat(g, MAIN_CRUISER, x, y, width, height, t, moving, (brush) => {
-          for (const child of children) {
-            if (child.seated) rearPassenger(brush, child.seat, width, height);
-            else if (child.onBoard)
-              person(
-                brush,
-                child.who,
-                child.px - x,
-                child.py - y,
-                2,
-                child.frame,
-                rearPassengerSize(width),
-              );
-          }
-        });
-        const help = (start: number) =>
-          ease((t - start) / 0.25) - ease((t - start - 1) / 0.4);
-        const reach = help(1.22) + help(5.52);
-        // The right-facing sailor's boots are below the 96px row boundary.
-        // Keep the forearm anchored to this frame's wrist throughout the step.
-        const sailor = art("sailor");
-        g.drawImage(sailor, 408, 216, 48, 68, 186, 193, 42, 60);
-        g.drawImage(sailor, 408, 293, 48, 15, 186, 252, 42, 13);
-        if (reach > 0) {
-          g.save();
-          g.strokeStyle = "#b98364";
-          g.lineWidth = 6;
-          g.lineCap = "round";
-          g.beginPath();
-          g.moveTo(215, 241);
-          g.lineTo(215 + 17 * reach, 241 - 6 * reach);
-          g.stroke();
-          g.strokeStyle = "#efba91";
-          g.lineWidth = 4;
-          g.stroke();
-          g.restore();
-        }
-        for (const child of children)
-          if (!child.onBoard)
-            person(
-              g,
-              child.who,
-              child.px,
-              child.py,
-              2,
-              child.frame,
-              rearPassengerSize(width),
-            );
-      },
+      paintPier,
     );
   });
 }
@@ -998,6 +1000,17 @@ export async function resume() {
         dissolve(g, t, false, t - 5);
       },
       false,
+    );
+    await play(
+      s,
+      10,
+      [
+        [0, "Причал у Финляндского вокзала", "splash"],
+        [2, "Моряк: Осторожнее, ступенька!"],
+        [5.8, "Маша: Мы уже на берегу, а меня всё ещё качает."],
+        [8, "Гриша: Меня тоже. Ещё кружок?"],
+      ],
+      (g, t) => paintPier(g, Math.max(0, 10 - t * 1.8), true),
     );
   });
 }

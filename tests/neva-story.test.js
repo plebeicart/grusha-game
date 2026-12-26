@@ -32,7 +32,7 @@ const engine = buildSync({
       export { soloHost } from "./src/engine/net/solo-session";
       export { initUiStack, UIStack } from "./src/engine/ui-stack";
       export { slotInfo, autosaveNow, saveLoadMenu } from "./src/engine/state/save";
-      export { newGame } from "./src/engine/scenes/title";
+      export { newGame, toTitle } from "./src/engine/scenes/title";
       export { update, transferPlayer, handleMapTap, runEventBlocking } from "./src/engine/scenes/map";
       export { refreshAllPages, tilePassable, playerStepPassable } from "./src/engine/scenes/map-runtime";
       export * as story from "./src/demo/story";
@@ -219,7 +219,15 @@ async function setup(gpsChoices = ["Digit3"]) {
   api.attachAmbientWorld(ambient);
   api.attachNeva();
   api.attachDeck();
+  realm.RPGATLAS_TITLE = () => {
+    events.push("home");
+    return new Promise(() => {});
+  };
   realm.Neva = {
+    finishVoyage: () => {
+      api.autosaveNow();
+      return api.toTitle();
+    },
     ...api.story,
     ...api.voyage,
     ...api.arcade,
@@ -356,7 +364,7 @@ test("Neva · the project loads, all tiles and event references resolve", async 
     project.quests.map((q) => q.id),
   );
 });
-test("Neva · walk, sail, reload autosaves, finish chapter five and replay the arcade", async () => {
+test("Neva · walk, sail, reload autosaves, disembark and return to the menu", async () => {
   const {
     ctx,
     G,
@@ -373,7 +381,6 @@ test("Neva · walk, sail, reload autosaves, finish chapter five and replay the a
     playerStepPassable,
     runEventBlocking,
     tilePassable,
-    storage,
   } = await setup();
 
   async function tap(x, y) {
@@ -490,9 +497,16 @@ test("Neva · walk, sail, reload autosaves, finish chapter five and replay the a
   assert.equal(G.vars[3], 0);
   assert.equal(G.vars[4], 25);
   await reload();
+  const write = saveLoadMenu("save");
+  UIStack.at(-1).onKey("ok");
+  await write;
+  await reload(1);
+  checkpoint(6, 3);
   await interact(2); // mother
-  checkpoint(7, 3);
-  await reload();
+  assert.equal(ctx.scene, "title");
+  const finalSave = slotInfo(0).data;
+  assert.equal(finalSave.quests[6].status, "completed");
+  assert.notEqual(finalSave.quests[7]?.status, "active");
   assert.deepEqual(events, [
     "phone",
     "gps",
@@ -503,29 +517,11 @@ test("Neva · walk, sail, reload autosaves, finish chapter five and replay the a
     "stop",
     "weeds",
     "resume",
+    "home",
   ]);
   assert.equal(G.vars[1], 10);
   assert.ok(messages.some((text) => text.includes("первого раза")));
-  await interact(1); // optional replay
-  assert.equal(events.at(-1), "waves");
-  assert.equal(G.vars[1], 11);
-  assert.ok(G.vars[3] > 0);
-  assert.equal(G.vars[3] + G.vars[4], 25);
-  await reload();
-  assert.equal(G.vars[1], 11);
-  checkpoint(7, 3);
-  const write = saveLoadMenu("save");
-  UIStack.at(-1).onKey("ok");
-  await write;
-  await reload(1);
-  checkpoint(7, 3);
-  assert.deepEqual(
-    [...storage.keys()],
-    [
-      "rpgatlas_neva-grisha-masha-v1_save_0",
-      "rpgatlas_neva-grisha-masha-v1_save_1",
-    ],
-  );
+
 });
 
 test("Neva · a stationary player gets the call and can keep retrying GPS", async () => {

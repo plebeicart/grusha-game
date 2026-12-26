@@ -95,6 +95,7 @@ export function latest(s: Story) {
     .map((slot) => {
       const save = browserSaveRepository.readSlot(slot, s.id);
       if (save?.data?.quests) award(s, save.data.quests);
+      if (save?.data?.quests?.[6]?.status === "completed") return { slot, ts: 0 };
       return { slot, ts: save?.data ? Number(save.ts) : 0 };
     })
     .filter((x) => x.ts > 0)

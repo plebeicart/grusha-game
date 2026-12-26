@@ -78,6 +78,12 @@ async function start(): Promise<void> {
       waves,
       weeds,
       badge,
+      finishVoyage: async () => {
+        if (isDebugPreview()) return;
+        autosaveNow();
+        const { toTitle } = await import("../engine/scenes/title");
+        await toTitle();
+      },
       save: () => autosaveNow(),
     },
   });

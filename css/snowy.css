@@ -463,7 +463,7 @@
 #snowy .recipe{padding:9px 0 4px}
 #snowy .recipe p{margin:6px;color:#ffca91}
 #snowy .recipe article{white-space:pre-line;background:#ffedc5;color:#62302e;text-shadow:none;text-align:left;font:italic 20px/1.35 Georgia,serif;padding:20px;box-shadow:inset 0 0 20px #c47748;animation:appear 1s}
-#snowy .parcel{position:fixed;transform:translate(-50%,-115%);pointer-events:none;background:#96352c;padding:8px;border:2px solid gold}
+#snowy span.parcel{position:fixed;transform:translate(-50%,-115%);pointer-events:none;background:#96352c;padding:8px;border:2px solid gold}
 @media(max-width:550px){#snowy .workshop button{font-size:14px;padding:7px;margin:4px}#snowy .workshop{padding:6px}}
 
 /* The isolated preview frame is destroyed on every scene change. */
@@ -570,3 +570,95 @@
     aspect-ratio: 6 / 5;
   }
 }
+
+#snowy:has(.secretPage) .snow {display:none}
+#snowy .hunt { width:min(1440px,96vw,calc(177.68dvh - 245px)); min-width:min(94vw,320px); padding:10px; background:#201c31; border:2px solid #ecbd7f; }
+.hunt header {display:flex;justify-content:space-between;padding:4px 2px 12px}
+.giftRoom {
+  position: relative;
+  aspect-ratio: 1672 / 941;
+  background: url(../demo/art/references/secret-room.png) center / 100% 100% no-repeat;
+  image-rendering: auto;
+}
+#snowy .giftRoom button.parcel {
+  pointer-events: auto;
+  position: absolute;
+  translate: -50% -50%;
+  width: max(44px, 4.6%);
+  height: max(44px, 7.6%);
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  border: none;
+  background: none;
+  outline: none;
+  box-shadow: none;
+  transform: none;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+#snowy .secretPage :is(.hunt, .memory, header, output, h2, p, button) {
+  font: normal 400 clamp(11px, 1vw, 14px)/1.8 "Neva Pixel", monospace;
+  letter-spacing: 0;
+}
+#snowy .hunt button[data-id=home], #snowy .memory button {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 18px;
+  margin: 0 auto;
+}
+#snowy .hunt button[data-id=home] {margin: 22px auto 8px}
+#snowy .memory {
+  width: min(94vw, 580px);
+  max-height: 94dvh;
+  overflow: auto;
+  color: #642b2a;
+  padding: clamp(10px, 3vw, 22px);
+  border: 5px double #b48349;
+  text-shadow: none;
+  background: linear-gradient(145deg,#fff9e9,#f9e4c2);
+  border-radius: 12px;
+  box-shadow: 0 12px 64px #10080799;
+}
+.memory::backdrop {background:#170d13d9}
+.memory form, .wish:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 2dvh, 20px);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#snowy .secretPage :is(h2,p) {margin:0}
+#snowy .memory h2 {color:#265341}
+#snowy .memory button {background:#254338;color:#fff4db;border:1px solid #c29653;box-shadow:none;border-radius:4px}
+.memory img {display:block;width:100%;height:min(48dvh,440px);object-fit:contain;image-rendering:auto}
+.wish {max-width:760px;margin:24px auto 0;color:#ffefcb}
+#snowy .wish h2 {color:#ffda8f;font-size:clamp(14px,1.7vw,22px)}
+@media (orientation:landscape) and (max-height:560px) {
+  #snowy .memory {width:min(96vw,840px);padding:10px}
+  .memory form {grid-template-columns:38% minmax(0,1fr);align-items:center;gap:8px 14px}
+  .memory img {grid-row:1/4;height:78dvh}
+}
+@media (max-width:380px), (max-height:680px) and (orientation:portrait) {
+  .memory img {height:36dvh}
+}
+@media(prefers-reduced-motion:no-preference){
+#snowy:not(.still) .wish:not([hidden]) {animation:giftReveal .38s ease-out}
+#snowy:not(.still) .memory {
+  opacity:0;
+  transform:translateY(10px) scale(.98);
+  transition:opacity .22s, transform .22s, display .22s allow-discrete, overlay .22s allow-discrete;
+}
+#snowy:not(.still) .memory[open] {opacity:1;transform:none}
+#snowy:not(.still) .memory::backdrop {
+  opacity:0;
+  transition:opacity .22s, display .22s allow-discrete, overlay .22s allow-discrete;
+}
+#snowy:not(.still) .memory[open]::backdrop {opacity:1}
+@starting-style {
+  #snowy:not(.still) .memory[open] {opacity:0;transform:translateY(10px) scale(.98)}
+  #snowy:not(.still) .memory[open]::backdrop {opacity:0}
+}
+}
+@keyframes giftReveal {from {opacity:0;transform:translateY(12px) scale(.97)}}

@@ -290,6 +290,18 @@ function tableLayer() {
   return table;
 }
 
+export function giftBackdrop() {
+  const room = roomLayer();
+  const c = room.getContext("2d")!;
+  const { light, oval } = brush(c);
+  for (const { x, y, color } of bulbs) {
+    light(color + "68", x, y + 8, 15);
+    oval(color, x, y + 8, 2.4, 3.4);
+  }
+  c.drawImage(tableLayer(), 0, 0);
+  return room;
+}
+
 export function createGingerFinale() {
   const room = roomLayer();
   const table = tableLayer();

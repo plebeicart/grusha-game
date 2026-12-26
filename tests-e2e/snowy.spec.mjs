@@ -122,8 +122,27 @@ test("Snowy Love unlock, settings and collection", async ({ page }) => {
   await act("exit");
   await expect(button("secret")).toContainText("2 / 2");
   await button("secret").tap();
-  await act("next");
-  await expect(page.locator("article")).toContainText("С Новым годом");
+  const parcels = page.locator(".giftRoom button.parcel");
+  await expect(parcels).toHaveCount(5);
+  await expect(page.locator(".hunt output")).toHaveText("0/5");
+  const order = [4, 1, 3, 0, 2];
+  for (const i of [4, 4, 1, 3, 0, 2]) {
+    const gift = parcels.nth(i);
+    await expect(gift).toHaveCSS("pointer-events", "auto");
+    await expect(gift).toHaveCSS("opacity", "0");
+    if (i % 2) await gift.click();
+    else await gift.tap();
+    await expect(page.locator("dialog img")).toBeVisible();
+    await expect(page.locator("dialog h2")).toHaveText("Воспоминание " + (order.indexOf(i) + 1) + " из 5");
+    await page.locator("dialog button").tap();
+    await expect(page.locator(".hunt output")).toHaveText((order.indexOf(i) + 1) + "/5");
+  }
+  await expect(page.locator(".wish")).toBeVisible();
+  await button("home").tap();
+  await button("secret").tap();
+  await expect(page.locator(".found")).toHaveCount(5);
+  await parcels.nth(4).tap();
+  await expect(page.locator("dialog h2")).toHaveText("Воспоминание 1 из 5");
 });
 
 test("Desktop assembly, intact ending and repeat reward", async ({ page }) => {

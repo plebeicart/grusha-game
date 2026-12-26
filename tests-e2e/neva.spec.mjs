@@ -194,19 +194,17 @@ test("Neva phone, map choice, walking and autosave", async ({ page }) => {
     await page.waitForTimeout(500);
   }
   await page.waitForTimeout(1000);
-  await expect(page.locator("#guide-chapter")).toHaveText("По рекам и каналам");
-  await page.screenshot({ path: "test-results/neva-deck.png" });
-  await expect.poll(() => page.evaluate(() => JSON.parse(
+  const secret = page.locator('#snowy [data-id="secret"]');
+  await expect(secret).toContainText("1 / 2");
+  const quests = await page.evaluate(() => JSON.parse(
     localStorage.getItem("rpgatlas_neva-grisha-masha-v1_save_0"),
-  )?.data?.quests?.[7]?.status)).toBe("active");
+  ).data.quests);
+  expect(quests[6].status).toBe("completed");
+  expect(quests[7]?.status).not.toBe("active");
   await page.reload({ waitUntil: "domcontentloaded", timeout: 15000 });
   await expect(page.locator(".passcode")).toBeVisible();
   await page.keyboard.type("05062026");
-  const resume = page.locator('#snowy [data-id="resume"]');
-  await expect(resume).toBeEnabled();
-  await resume.click();
-  await expect(page.locator("#guide-location")).toHaveText("На Неве");
-  await expect(page.locator("#guide-chapter")).toHaveText("По рекам и каналам");
+  await expect(secret).toContainText("1 / 2");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(500);
   await page.screenshot({ path: "test-results/neva-mobile.png" });

@@ -204,10 +204,8 @@
       "failConditions": [],
       "rewards": [],
       "failEffects": [],
-      "nextQuestIds": [
-        7
-      ],
-      "autoStartNext": true,
+      "nextQuestIds": [],
+      "autoStartNext": false,
       "canAbandon": false
     },
     {
@@ -10581,7 +10579,7 @@
                 },
                 {
                   "t": "script",
-                  "code": "return window.Neva.save();"
+                  "code": "return window.Neva.finishVoyage();"
                 }
               ]
             }

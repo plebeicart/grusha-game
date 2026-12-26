@@ -1,3 +1,4 @@
+import { giftRoom } from "./gifts";
 import { kitchen } from "./kitchen";
 import { cover as illustration } from "./hearth";
 import { ginger } from "./collection";
@@ -52,9 +53,9 @@ export function installCollection() {
       `<i style="left:${Math.random() * 100}%;width:${(i % 3) + 1}px;animation-duration:${6 + (i % 10)}s;animation-delay:-${Math.random() * 16}s"></i>`,
   ).join("");
   let closeKitchen: (() => void) | undefined;
-  function bake(resume: boolean, gift = false) {
-    show(gift ? "secretPage" : "kitchen", "");
-    closeKitchen = kitchen(view, resume, gift, home);
+  function bake(resume: boolean) {
+    show("kitchen", "");
+    closeKitchen = kitchen(view, resume, false, home);
   }
   function show(name: string, html: string) {
     closeKitchen?.();
@@ -250,13 +251,17 @@ export function installCollection() {
         action[1] === "play" ? null : (latest(selected)?.slot ?? null),
       );
     }
-    if (id === "secret" && unlocked && collected() === total) bake(false, true);
+    if (id === "secret" && unlocked && collected() === total) {
+      show("secretPage", "");
+      giftRoom(view);
+    }
   };
   window.addEventListener(
     "keydown",
     (e) => {
       if (root.hidden) return;
       e.stopImmediatePropagation();
+      if (view.querySelector("dialog[open]")) return;
       if (e.key === "Escape" && unlocked && page !== "loading") {
         home();
         return;
